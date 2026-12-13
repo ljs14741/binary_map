@@ -1,32 +1,34 @@
 # 짝꿍지도 (binary_map)
+이름 궁합 점수를 보고, 친구들이 사는 동네가 지도에 칠해지는 소셜 웹 서비스. 검색용 이름은 "이름궁합". · https://map.binaryworld.kr
 
-이름 획수 궁합으로 친구와의 점수를 보고, 친구가 사는 곳에 핀이 찍히는 소셜 웹 서비스. 생년월일로 띠를 보여 주고, 별자리는 결과 카드 하단에만 적는다.
+## 실행
+- 필요: Java 17, 로컬 MySQL 의 `map` DB
+- 설정: `SPRING_DATASOURCE_URL`·`SPRING_DATASOURCE_USERNAME`·`SPRING_DATASOURCE_PASSWORD`, 카카오 로그인 키 환경변수 (값은 여기 안 적음. `application.yml` 의 AWS RDS 주소는 옛 설정이고 운영에서는 환경변수가 덮어씀)
+- `./gradlew bootRun` → http://localhost:8080
+- 카카오 로그인 Redirect URI (카카오 개발자 콘솔에 등록): `http://localhost:8080/login/oauth2/code/kakao`, `https://map.binaryworld.kr/login/oauth2/code/kakao`
 
-| 구분 | 값 |
-|------|------|
-| 브랜드 | 짝꿍지도 |
-| 검색용 이름 | 이름궁합 |
-| 주소 | https://map.binaryworld.kr |
-| 모듈 | binary_map |
-| 스택 | Spring Boot 3.2.5, Java 17, Thymeleaf |
-| 1차 DB | 같은 RDS의 `map` 데이터베이스. 테이블은 [SCHEMA.md](SCHEMA.md) |
+## 배포
+master 에 push → Jenkins `binaryworld-map` 잡이 `./gradlew clean build -x test` 후 Dockerfile 로 이미지 빌드 → `/home/binary/binaryworld/infra/docker-compose.yml` 의 `map` 서비스(컨테이너 `map-app`, 호스트 8087) 재시작. **push = 바로 실서비스 반영.**
+운영 비밀값은 서버 `/home/binary/binaryworld/infra/.env` → compose → 환경변수. 이 저장소의 `docker-compose.yml` 은 예전 서버용이라 운영에 안 씀.
 
-탭 제목 예: `이름궁합 테스트 - 친구 동네가 칠해지는 짝꿍지도`  
-카톡 공유 제목 예: `이진수님의 짝꿍지도`
+## 폴더 지도
+| 기능 | 주소 | 코드 |
+|---|---|---|
+| 첫 화면 (궁합 보기·지도 만들기) | `/` | `controller/MapController` · `templates/main.html` · `js/main.js`·`map-app.js`·`map-board.js`·`guestbook.js` · `css/main.css` |
+| 지도 방 (친구 핀) | `/m/{id}` | `MapController` · `templates/room.html` · `js/room.js`·`map-board.js` |
+| 공유 이미지 | `/m/{id}/og.png` | `service/ShareImageService` |
+| 지도 만들기·참여·고치기 API | `/api/maps/...` | `controller/CoupleMapApiController` · `service/CoupleMapService` · 방장 확인 `HostTokenSupport` |
+| 이름 궁합 API | `POST /api/compatibility` | `CompatibilityApiController` · `service/NameCompatibilityService`·`MbtiCompatibilityService`·`BirthFlavorService` |
+| 결과 문구 | - | `service/FlavorCopy` · 띠·별자리·MBTI 값 목록 `entity/*` enum |
+| 카카오 로그인 | `/login/kakao` | `KakaoLoginController`·`KakaoAuth`·`KakaoLoginSuccessHandler`·`SecurityConfig` (모두 `controller/`) |
+| 내 정보 | `/api/me` | `MeApiController` |
+| 방명록 | `/api/guestbook` | `GuestbookController` · `GuestbookService` (map DB 의 자기 테이블, 다른 사이트와 별개) |
+| 시군구 경계 데이터 | - | `resources/data/sigungu.json` (만드는 스크립트 `scripts/build-korea-map.mjs`) |
+| DB 테이블 | - | `entity/CoupleMap`·`CoupleMapPerson`·`Guestbook` |
 
-로컬 실행:
+## 알아 둘 것
+- 다른 자바 사이트와 달리 DTO 는 Java `record`, DB 는 `map` (bitcoin 아님)
+- `ddl-auto: none` 이라 새 칸은 `service/MapSchemaPatch` 가 앱이 켜질 때 추가함 (정리 예정)
 
-```bash
-./gradlew bootRun
-```
-
-http://localhost:8080
-
-카카오 로그인 Redirect URI:
-
-- `http://localhost:8080/login/oauth2/code/kakao`
-- `https://map.binaryworld.kr/login/oauth2/code/kakao`
-
-시군구·생년월일을 반영하려면 [SCHEMA.md](SCHEMA.md)를 본다. 이미 테이블이 있으면 `ALTER`만 실행하면 된다.
-
-상세 설계는 [DESIGN.md](DESIGN.md)를 본다.
+## 규칙
+binary 코딩 표준: https://github.com/ljs14741/binaryworld/blob/master/CODING-STANDARD.md
