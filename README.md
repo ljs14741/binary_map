@@ -24,11 +24,11 @@ master 에 push → Jenkins `binaryworld-map` 잡이 `./gradlew clean build -x t
 | 내 정보 | `/api/me` | `MeApiController` |
 | 방명록 | `/api/guestbook` | `GuestbookController` · `GuestbookService` (map DB 의 자기 테이블, 다른 사이트와 별개) |
 | 시군구 경계 데이터 | - | `resources/data/sigungu.json` (만드는 스크립트 `scripts/build-korea-map.mjs`) |
-| DB 테이블 | - | `entity/CoupleMap`·`CoupleMapPerson`·`Guestbook` |
+| DB 테이블 | - | `entity/CoupleMap`·`CoupleMapPerson`·`Guestbook` · 변경 기록 `resources/db/*.sql` |
 
 ## 알아 둘 것
 - 다른 자바 사이트와 달리 DTO 는 Java `record`, DB 는 `map` (bitcoin 아님)
-- `ddl-auto: none` 이라 새 칸은 `service/MapSchemaPatch` 가 앱이 켜질 때 추가함 (정리 예정)
+- DB 설정은 `ddl-auto: validate`: 엔티티와 테이블이 다르면 **앱이 안 켜짐**. 테이블·칸을 바꾸려면 `src/main/resources/db/{날짜}_{내용}.sql` 을 만들어 **배포 전에 DB 에 먼저 실행** (코딩 표준 2.4). 고정 길이 칸은 DB 가 `char` 라 엔티티에 `@JdbcTypeCode(SqlTypes.CHAR)`
 
 ## 규칙
 binary 코딩 표준: https://github.com/ljs14741/binaryworld/blob/master/CODING-STANDARD.md

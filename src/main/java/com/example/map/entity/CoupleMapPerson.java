@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -16,6 +18,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+// 지도 방에 핀을 찍은 친구 한 명. 시군구·MBTI 칸은 DB 가 char 라 @JdbcTypeCode(CHAR) 로 맞춤
 @Getter
 @Setter
 @NoArgsConstructor
@@ -35,12 +38,14 @@ public class CoupleMapPerson {
     @Column(name = "person_name", nullable = false, length = 50)
     private String personName;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "sigungu_code", nullable = false, length = 5)
     private String sigunguCode;
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "mbti", length = 4)
     private String mbti;
 
