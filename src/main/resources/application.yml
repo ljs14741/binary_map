@@ -27,11 +27,12 @@ spring:
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
+  # DB. 운영은 infra docker-compose 의 SPRING_DATASOURCE_URL·USERNAME·PASSWORD 환경변수가 덮어씀. 아래는 로컬 기본값
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://bitcoin.ctcwc6so032k.ap-northeast-2.rds.amazonaws.com:3306/map?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-    username: admin
-    password: 87654321
+    url: jdbc:mysql://localhost:3306/map?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
   jpa:
     open-in-view: false
     hibernate:

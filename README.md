@@ -3,7 +3,7 @@
 
 ## 실행
 - 필요: Java 17, 로컬 MySQL 의 `map` DB
-- 설정: `SPRING_DATASOURCE_URL`·`SPRING_DATASOURCE_USERNAME`·`SPRING_DATASOURCE_PASSWORD`, 카카오 로그인 키 환경변수 (값은 여기 안 적음. `application.yml` 의 AWS RDS 주소는 옛 설정이고 운영에서는 환경변수가 덮어씀)
+- 설정: `SPRING_DATASOURCE_URL`·`SPRING_DATASOURCE_USERNAME`·`SPRING_DATASOURCE_PASSWORD`, 카카오 로그인 키 환경변수 (값은 여기 안 적음. `application.yml` 에는 로컬 기본값만 있고 운영에서는 환경변수가 덮어씀)
 - `./gradlew bootRun` → http://localhost:8080
 - 카카오 로그인 Redirect URI (카카오 개발자 콘솔에 등록): `http://localhost:8080/login/oauth2/code/kakao`, `https://map.binaryworld.kr/login/oauth2/code/kakao`
 
