@@ -31,7 +31,8 @@ class ShareImageServiceTest {
         MapView filled = view(7, conquest(7, "반전국 짝꿍", "제주·울산만 비었어요.", 8));
         assertThat(empty.ogImageUrl()).contains("/og.png?v=0-0");
         assertThat(filled.ogImageUrl()).contains("/og.png?v=7-41");
-        assertThat(filled.ogDescription()).contains("7명 참여").contains("제주");
+        assertThat(filled.ogDescription()).contains("7명이 핀 찍음").contains("정복도 41%");
+        assertThat(empty.ogDescription()).contains("내 지도 아직 비었어");
     }
 
     private static void assertPng(byte[] png) {
