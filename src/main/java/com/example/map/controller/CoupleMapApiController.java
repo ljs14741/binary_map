@@ -1,5 +1,7 @@
 package com.example.map.controller;
 
+import com.example.map.config.KakaoAuth;
+import com.example.map.config.HostTokenSupport;
 import com.example.map.dto.ClaimMapsRequest;
 import com.example.map.dto.CreateMapRequest;
 import com.example.map.dto.CreatedMapResponse;

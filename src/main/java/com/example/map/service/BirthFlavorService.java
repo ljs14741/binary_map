@@ -1,9 +1,5 @@
 package com.example.map.service;
 
-import com.example.map.entity.AnimalFit;
-import com.example.map.entity.RelationLabel;
-import com.example.map.entity.StarFit;
-import com.example.map.entity.ZodiacAnimal;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

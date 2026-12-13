@@ -1,5 +1,6 @@
 package com.example.map.controller;
 
+import com.example.map.config.KakaoAuth;
 import com.example.map.dto.MeResponse;
 import com.example.map.service.CoupleMapService;
 import lombok.RequiredArgsConstructor;

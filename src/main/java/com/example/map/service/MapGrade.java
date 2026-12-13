@@ -1,4 +1,4 @@
-package com.example.map.entity;
+package com.example.map.service;
 
 /**
  * 지도 등급. 채운 시도 수로만 정한다.

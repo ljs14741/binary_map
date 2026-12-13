@@ -1,11 +1,13 @@
 package com.example.map.controller;
 
+import com.example.map.config.KakaoAuth;
+import com.example.map.config.HostTokenSupport;
 import com.example.map.dto.MapConquest;
 import com.example.map.dto.SampleFriend;
 import com.example.map.dto.SampleLabelCount;
-import com.example.map.entity.MapGrade;
-import com.example.map.entity.RelationLabel;
-import com.example.map.entity.Sido;
+import com.example.map.service.MapGrade;
+import com.example.map.service.RelationLabel;
+import com.example.map.service.Sido;
 import com.example.map.service.BirthFlavorService;
 import com.example.map.service.CoupleMapService;
 import com.example.map.service.MbtiCompatibilityService;

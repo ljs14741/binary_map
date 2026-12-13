@@ -1,4 +1,4 @@
-package com.example.map.entity;
+package com.example.map.service;
 
 public enum StarFit {
     SAME("같은 별자리"),

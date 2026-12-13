@@ -1,5 +1,6 @@
-package com.example.map.controller;
+package com.example.map.config;
 
+import com.example.map.controller.KakaoLoginSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;

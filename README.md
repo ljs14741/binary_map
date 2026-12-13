@@ -17,10 +17,10 @@ master 에 push → Jenkins `binaryworld-map` 잡이 `./gradlew clean build -x t
 | 첫 화면 (궁합 보기·지도 만들기) | `/` | `controller/MapController` · `templates/main.html` · `js/main.js`·`map-app.js`·`map-board.js`·`guestbook.js` · `css/main.css` |
 | 지도 방 (친구 핀) | `/m/{id}` | `MapController` · `templates/room.html` · `js/room.js`·`map-board.js` |
 | 공유 이미지 | `/m/{id}/og.png` | `service/ShareImageService` |
-| 지도 만들기·참여·고치기 API | `/api/maps/...` | `controller/CoupleMapApiController` · `service/CoupleMapService` · 방장 확인 `HostTokenSupport` |
+| 지도 만들기·참여·고치기 API | `/api/maps/...` | `controller/CoupleMapApiController` · `service/CoupleMapService` · 방장 확인 `config/HostTokenSupport` |
 | 이름 궁합 API | `POST /api/compatibility` | `CompatibilityApiController` · `service/NameCompatibilityService`·`MbtiCompatibilityService`·`BirthFlavorService` |
-| 결과 문구 | - | `service/FlavorCopy` · 띠·별자리·MBTI 값 목록 `entity/*` enum |
-| 카카오 로그인 | `/login/kakao` | `KakaoLoginController`·`KakaoAuth`·`KakaoLoginSuccessHandler`·`SecurityConfig` (모두 `controller/`) |
+| 결과 문구 | - | `service/FlavorCopy` · 띠·별자리·MBTI·시도 값 목록 `service/*` enum |
+| 카카오 로그인 | `/login/kakao` | `controller/KakaoLoginController` · `config/KakaoAuth`·`KakaoLoginSuccessHandler`·`SecurityConfig` |
 | 내 정보 | `/api/me` | `MeApiController` |
 | 방명록 | `/api/guestbook` | `GuestbookController` · `GuestbookService` (map DB 의 자기 테이블, 다른 사이트와 별개) |
 | 시군구 경계 데이터 | - | `resources/data/sigungu.json` (만드는 스크립트 `scripts/build-korea-map.mjs`) |

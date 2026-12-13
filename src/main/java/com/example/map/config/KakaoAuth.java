@@ -1,4 +1,4 @@
-package com.example.map.controller;
+package com.example.map.config;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;

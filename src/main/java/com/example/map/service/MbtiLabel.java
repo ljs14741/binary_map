@@ -1,4 +1,4 @@
-package com.example.map.entity;
+package com.example.map.service;
 
 /**
  * 성격궁합 칭호. 이름궁합 라벨과 섞지 않는다.

@@ -1,4 +1,4 @@
-package com.example.map.entity;
+package com.example.map.service;
 
 public enum ZodiacAnimal {
     RAT("쥐", "🐭"),

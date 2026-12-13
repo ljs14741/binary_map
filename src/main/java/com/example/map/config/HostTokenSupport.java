@@ -1,4 +1,4 @@
-package com.example.map.controller;
+package com.example.map.config;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;

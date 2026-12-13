@@ -1,4 +1,4 @@
-package com.example.map.entity;
+package com.example.map.service;
 
 public enum RelationLabel {
     BURAL_MATE(85, 100, "부랄짝꿍", "#ff2d95", "💖"),

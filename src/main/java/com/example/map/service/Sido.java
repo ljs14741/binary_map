@@ -1,4 +1,4 @@
-package com.example.map.entity;
+package com.example.map.service;
 
 import java.util.Arrays;
 import java.util.List;

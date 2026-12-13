@@ -22,7 +22,7 @@ class RegionCatalogTest {
     void sortsSigunguByHangulWithinSido() {
         var seoul = catalog.all().stream()
                 .filter(item -> item.sidoCode().equals("11"))
-                .map(com.example.map.entity.Sigungu::label)
+                .map(com.example.map.service.Sigungu::label)
                 .toList();
         assertThat(seoul.get(0)).isEqualTo("강남구");
         assertThat(seoul.indexOf("강남구")).isLessThan(seoul.indexOf("종로구"));
