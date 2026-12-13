@@ -1,4 +1,4 @@
-package com.example.map.controller;
+package com.example.map.config;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,10 +10,11 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+// 카카오 로그인 뒤 원래 보던 주소(세션 LOGIN_NEXT)로 돌려보냄. 바깥 주소로는 안 보냄
 @Component
 public class KakaoLoginSuccessHandler implements AuthenticationSuccessHandler {
 
-    static final String NEXT_KEY = "LOGIN_NEXT";
+    public static final String NEXT_KEY = "LOGIN_NEXT";
 
     @Override
     public void onAuthenticationSuccess(
@@ -32,7 +33,7 @@ public class KakaoLoginSuccessHandler implements AuthenticationSuccessHandler {
         response.sendRedirect(next);
     }
 
-    static boolean isSafeNext(String next) {
+    public static boolean isSafeNext(String next) {
         return next != null && next.startsWith("/") && !next.startsWith("//") && !next.contains("://");
     }
 }
