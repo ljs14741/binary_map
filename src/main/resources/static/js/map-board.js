@@ -909,21 +909,48 @@
     }
     // 1.
     const items = [...canvas.querySelectorAll(".pin-name:not(.is-drop)")].map((el, index) => {
-      const x = (parseFloat(el.style.left) / 100) * width * zoom + (parseFloat(el.style.getPropertyValue("--nx")) || 0);
-      const y = (parseFloat(el.style.top) / 100) * height * zoom + (parseFloat(el.style.getPropertyValue("--ny")) || 0);
+      // 처음 자리(nx)를 기억해 두고 매번 거기서 다시 계산 (확대하면 다시 배치하니까)
+      if (el.dataset.nx0 == null) {
+        el.dataset.nx0 = el.style.getPropertyValue("--nx") || "0px";
+      }
+      if (!el.classList.contains("is-host")) {
+        el.style.setProperty("--nx", el.dataset.nx0);
+      }
+      const nx = parseFloat(el.style.getPropertyValue("--nx")) || 0;
+      const ny = parseFloat(el.style.getPropertyValue("--ny")) || 0;
+      const x = (parseFloat(el.style.left) / 100) * width * zoom + nx;
+      const y = (parseFloat(el.style.top) / 100) * height * zoom + ny;
       const w = el.offsetWidth + 2;
       const h = el.offsetHeight + 2;
       const fixed = el.classList.contains("is-host") || el.classList.contains("is-fresh");
-      return { el, index, fixed, sido: el.dataset.sido || "", box: { l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 } };
+      const box = { l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 };
+      // 혼자 있는 핀 이름은 오른쪽이 막히면 왼쪽으로 뒤집어 봄
+      const flip = !fixed && ny === 0 && nx > 0 ? { l: box.l - 2 * nx, r: box.r - 2 * nx, t: box.t, b: box.b } : null;
+      return { el, index, fixed, nx, cid: el.dataset.clusterId || "", sido: el.dataset.sido || "", box, flip };
     }).sort((a, b) => (b.fixed - a.fixed) || (a.index - b.index));
+    // 이름표가 남의 핀을 덮지 않게 핀 자리도 막힌 칸으로 봄 (자기 핀은 제외)
+    const pinSpots = [...canvas.querySelectorAll(".cluster-pin, .host-pin")].map((el) => {
+      const x = (parseFloat(el.style.left) / 100) * width * zoom;
+      const y = (parseFloat(el.style.top) / 100) * height * zoom;
+      const r = el.classList.contains("host-pin") ? 9 : 6;
+      return { cid: el.classList.contains("host-pin") ? "host" : (el.dataset.clusterId || ""), box: { l: x - r, r: x + r, t: y - r, b: y + r } };
+    });
+    const onPin = (item, box) => pinSpots.some((pin) => pin.cid !== item.cid && boxHit(pin.box, box));
 
     // 2.
     const place = (list, taken) => list.map((item) => {
-      const free = item.fixed || !taken.some((box) => boxHit(box, item.box));
-      if (free) {
+      if (item.fixed) {
         taken.push(item.box);
+        item.flipped = false;
+        return true;
       }
-      return free;
+      const fits = (box) => !taken.some((other) => boxHit(other, box)) && !onPin(item, box);
+      const box = fits(item.box) ? item.box : (item.flip && fits(item.flip) ? item.flip : null);
+      item.flipped = !!box && box === item.flip;
+      if (box) {
+        taken.push(box);
+      }
+      return !!box;
     });
     placeHostLabel(canvas, items, width, height, zoom);
     const firstTry = place(items, []);
@@ -999,6 +1026,9 @@
     const shown = place(rest, taken);
     items.forEach((item) => {
       item.el.classList.toggle("is-crowded", !item.fixed && (grouped.has(item.sido) || !shown[rest.indexOf(item)]));
+      if (item.flipped && !grouped.has(item.sido)) {
+        item.el.style.setProperty("--nx", `${-item.nx}px`);
+      }
     });
     applyFilter();
   }
