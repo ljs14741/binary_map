@@ -136,7 +136,16 @@
       path.style.fill = "";
       path.style.stroke = "";
     });
-    wrap.replaceChildren(canvas);
+    if (options.quiet) {
+      // 합류 직후 다시 그릴 땐 핀이 처음부터 다시 떨어지지 않게 함
+      canvas.classList.add("is-quiet");
+    }
+    // 기울기는 바깥 층, 확대는 안쪽 층(canvas). 둘을 나눠야 핀치 좌표가 안 틀어짐
+    const tilt = document.createElement("div");
+    tilt.className = "korea-tilt";
+    tilt.appendChild(canvas);
+    const banners = [...wrap.querySelectorAll(":scope > .drop-banner")];
+    wrap.replaceChildren(tilt, ...banners);
     landCache = new Map();
 
     const people = options.people || [];
@@ -151,7 +160,7 @@
     addSparkles(layer);
     clusterState.forEach((cluster, index) => {
       layer.appendChild(createClusterPin(cluster, index));
-      addClusterNames(nameLayer, cluster);
+      addClusterNames(nameLayer, cluster, options.freshName);
     });
     const hostPin = createHostPin(hostPoint, options.host.name);
     layer.appendChild(hostPin);
@@ -548,7 +557,7 @@
     return [ox * 2.35, oy * 2.35];
   }
 
-  function addClusterNames(nameLayer, cluster) {
+  function addClusterNames(nameLayer, cluster, freshName) {
     const named = cluster.people.filter((item) => item.named && item.name);
     const layout = cluster.count > 1 ? Math.min(cluster.count, 9) : 1;
     named.slice(0, 9).forEach((person, index) => {
@@ -561,7 +570,7 @@
         cluster.x,
         cluster.y,
         caption,
-        "",
+        freshName && person.name === freshName ? "is-fresh" : "",
         cluster.labels,
         cluster.id,
         nx,
@@ -1208,5 +1217,81 @@
     return MapApp.escapeHtml(value);
   }
 
-  window.MapBoard = { paint, bindUi, closeSheet, collapseMap, escapeHtml };
+  function sleep(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+  }
+
+  /**
+   * 합류한 사람의 핀이 지도에 떨어지는 연출. 지도를 다시 그리지 않고 지금 그려진 판 위에서만 움직임
+   * 1. 내 동네 쪽으로 기울이며 당김 2. 핀이 위에서 떨어져 튐 3. 동네가 색으로 번짐 4. 안내 띠 5. 원래 자리로
+   * 위치는 paint 와 같은 계산(buildClusters·separateClusters)이라 다시 그려도 핀이 안 튐
+   */
+  async function dropPin(options) {
+    const wrap = document.getElementById(options.wrapId || "korea-wrap");
+    const svg = wrap ? wrap.querySelector("svg.korea-map") : null;
+    const tilt = wrap ? wrap.querySelector(".korea-tilt") : null;
+    const person = options.person;
+    if (!svg || !tilt || !person || prefersReducedMotion()) {
+      return;
+    }
+    collapseMap();
+    resetZoom(wrap, false);
+    landCache = new Map();
+    const hostPoint = pinPoint(svg, options.host.sidoCode, options.host.sigunguCode);
+    const clusters = buildClusters(svg, options.people || [], []);
+    separateClusters(svg, clusters, hostPoint);
+    const mine = clusters.find((cluster) => cluster.people.some((item) => item.name === person.name));
+    const point = mine ? [mine.x, mine.y] : pinPoint(svg, person.sidoCode, person.sigunguCode);
+    const color = MapApp.rankMeta(person).color || "#ff2d95";
+    const left = `${(point[0] / VIEW.w) * 100}%`;
+    const top = `${(point[1] / VIEW.h) * 100}%`;
+
+    // 1.
+    tilt.style.transformOrigin = `${left} ${top}`;
+    wrap.classList.add("is-dropping");
+    await sleep(700);
+
+    // 2.
+    const layer = wrap.querySelector(".cluster-layer");
+    const nameLayer = wrap.querySelector(".pin-name-layer");
+    const pin = document.createElement("span");
+    pin.className = "drop-pin";
+    pin.style.left = left;
+    pin.style.top = top;
+    pin.style.setProperty("--pin", color);
+    pin.innerHTML = `<i class="drop-pin-shadow"></i><i class="drop-pin-ripple"></i><b class="drop-pin-head"></b>`;
+    layer?.appendChild(pin);
+    await sleep(620);
+
+    // 3.
+    const land = sidoPath(svg, person.sigunguCode) || sidoPath(svg, person.sidoCode);
+    if (land && !land.classList.contains("is-home")) {
+      land.classList.add("is-filled", "is-fresh-land");
+      land.style.fill = color;
+      land.style.stroke = mixHex(color, "#3a2416", 0.28);
+      land.parentNode.appendChild(land);
+    }
+    nameLayer?.appendChild(createPinName(point[0], point[1], clipNick(person.name), "is-fresh is-drop", null, "", 15, 0));
+
+    // 4.
+    if (options.banner) {
+      const banner = document.createElement("div");
+      banner.className = "drop-banner";
+      banner.setAttribute("role", "status");
+      banner.innerHTML = `<strong>${escapeHtml(options.banner.title)}</strong>${options.banner.sub ? `<span>${escapeHtml(options.banner.sub)}</span>` : ""}`;
+      banner.addEventListener("animationend", (event) => {
+        if (event.animationName === "drop-banner-out") {
+          banner.remove();
+        }
+      });
+      wrap.appendChild(banner);
+    }
+    await sleep(1300);
+
+    // 5.
+    wrap.classList.remove("is-dropping");
+    await sleep(560);
+  }
+
+  window.MapBoard = { paint, bindUi, closeSheet, collapseMap, escapeHtml, dropPin };
 })();

@@ -24,7 +24,7 @@
     render(view);
   }
 
-  async function render(next) {
+  async function render(next, paintOptions = {}) {
     view = next;
     document.title = `${view.hostName}님의 짝꿍지도`;
     const hostTitle = document.getElementById("room-host-name");
@@ -112,7 +112,9 @@
       wrapId: "korea-wrap",
       host: { name: view.hostName, sidoCode: view.hostSidoCode, sigunguCode: view.hostSigunguCode },
       people,
-      onDeletePerson: view.host ? deletePerson : null
+      onDeletePerson: view.host ? deletePerson : null,
+      quiet: !!paintOptions.quiet,
+      freshName: paintOptions.freshName || ""
     });
   }
 
@@ -382,8 +384,10 @@
         MapApp.setJoined(view.id, data.guestName);
         MapApp.track("guest_join_success", { rank: data.myRank, total: data.rankTotal });
         closeJoinCard();
+        const before = view;
+        await showMyPinDrop(before, data);
+        await render(data.map, { quiet: true, freshName: data.guestName });
         await playReveal(data);
-        await render(data.map);
         MapApp.celebrateJoin(data.guestName);
       }
     } catch (err) {
@@ -393,6 +397,49 @@
       button.disabled = false;
       button.textContent = editing ? "내 정보 수정" : "궁합 확인하고 들어가기";
     }
+  }
+
+  /** 결과 카드 전에 지도로 올라가서 내 핀이 떨어지고 동네가 칠해지는 걸 먼저 보여 줌 */
+  async function showMyPinDrop(before, data) {
+    const after = data.map;
+    const person = (after.people || []).find((item) => item.name === data.guestName);
+    const stage = document.getElementById("room-map");
+    if (!person || !stage) {
+      return;
+    }
+    const bar = document.getElementById("join-bar");
+    if (bar) {
+      bar.hidden = true;
+    }
+    const reduced = prefersReducedMotion();
+    stage.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    if (reduced) {
+      return;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 520));
+    await MapBoard.dropPin({
+      wrapId: "korea-wrap",
+      host: { name: after.hostName, sidoCode: after.hostSidoCode, sigunguCode: after.hostSigunguCode },
+      people: MapApp.sortPeople(after.people),
+      person,
+      banner: dropBanner(before, after, person)
+    });
+  }
+
+  function dropBanner(before, after, person) {
+    const was = before.conquest || {};
+    const now = after.conquest || {};
+    const place = String(person.sido || "").trim();
+    const sidoName = place.split(/\s+/)[0] || place;
+    const title = `📍 ${person.name} 핀 꽂힘 · ${place}`;
+    if ((now.sidoFilled || 0) > (was.sidoFilled || 0)) {
+      return { title, sub: `${sidoName} 첫 정복! 전국 정복도 ${was.percent || 0}% → ${now.percent || 0}%` };
+    }
+    const sameArea = (after.people || []).filter((item) => item.sigunguCode === person.sigunguCode).length;
+    return {
+      title,
+      sub: sameArea > 1 ? `이 동네 친구 ${sameArea}명째 · 전국 정복도 ${now.percent || 0}%` : `전국 정복도 ${now.percent || 0}%`
+    };
   }
 
   async function playReveal(data) {

@@ -2764,3 +2764,184 @@ body.is-sheet-open {
 .map-sample-conquest .map-grade {
   margin-top: 4px;
 }
+
+/* 2.5D: 지도 판을 살짝 눕힘. 확대·크게 보기 중엔 풀어서 이름표가 똑바로 보이게 */
+.korea-wrap {
+  perspective: 1100px;
+  perspective-origin: 50% 0%;
+}
+
+.korea-tilt {
+  transform: rotateX(16deg);
+  transform-origin: 50% 70%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.korea-wrap.is-zoomed .korea-tilt,
+.korea-wrap.is-pinching .korea-tilt,
+.korea-wrap.is-expanded .korea-tilt {
+  transform: none;
+}
+
+.korea-wrap.is-dropping .korea-tilt {
+  transform: rotateX(26deg) scale(1.75);
+}
+
+.korea-map {
+  filter: drop-shadow(0 5px 0 rgba(176, 128, 60, 0.42));
+}
+
+.korea-canvas.is-quiet .korea-map {
+  transition: none;
+}
+
+.korea-canvas.is-quiet .cluster-pin,
+.korea-canvas.is-quiet .host-pin {
+  opacity: 1;
+  animation: none;
+}
+
+.korea-map .sido-land.is-fresh-land {
+  transition: fill 0.9s ease, stroke 0.9s ease;
+}
+
+.drop-pin {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.drop-pin-head {
+  position: absolute;
+  left: -12px;
+  top: -30px;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--pin, #ff2d95);
+  box-shadow: 0 6px 14px rgba(42, 31, 26, 0.3);
+  transform: rotate(-45deg);
+  animation: drop-fall 0.62s cubic-bezier(0.5, 0, 0.75, 0) both, drop-bounce 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+}
+
+.drop-pin-head::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.drop-pin-shadow {
+  position: absolute;
+  left: -7px;
+  top: -2px;
+  width: 14px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(42, 31, 26, 0.18);
+  animation: drop-shadow 0.62s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.drop-pin-ripple {
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--pin, #ff2d95);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pin, #ff2d95) 45%, transparent) 0%, transparent 70%);
+  opacity: 0;
+  animation: drop-ripple 1.1s ease-out 0.6s 2;
+}
+
+.pin-name.is-drop {
+  z-index: 5;
+  font-size: 13px;
+  opacity: 1;
+}
+
+.drop-banner {
+  position: absolute;
+  z-index: 14;
+  left: 50%;
+  top: 12px;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.96);
+  box-shadow: 0 10px 28px rgba(42, 31, 26, 0.18);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: drop-banner-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both, drop-banner-out 0.4s ease 4.2s forwards;
+}
+
+.drop-banner strong {
+  font-size: 14px;
+  letter-spacing: -0.03em;
+}
+
+.drop-banner span {
+  color: var(--coral-deep);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@keyframes drop-fall {
+  from { opacity: 0; transform: translateY(-150px) rotate(-45deg); }
+  15% { opacity: 1; }
+  to { transform: rotate(-45deg); }
+}
+
+@keyframes drop-bounce {
+  0% { transform: rotate(-45deg); }
+  30% { transform: translateY(-14px) rotate(-45deg); }
+  60% { transform: rotate(-45deg); }
+  80% { transform: translateY(-4px) rotate(-45deg); }
+  100% { transform: rotate(-45deg); }
+}
+
+@keyframes drop-shadow {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes drop-ripple {
+  from { opacity: 0.9; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+
+@keyframes drop-banner-in {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes drop-banner-out {
+  to { opacity: 0; transform: translate(-50%, -6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .korea-tilt,
+  .korea-wrap.is-dropping .korea-tilt {
+    transform: none;
+    transition: none;
+  }
+
+  .drop-pin-head,
+  .drop-pin-shadow,
+  .drop-pin-ripple,
+  .drop-banner {
+    animation: none !important;
+  }
+}
