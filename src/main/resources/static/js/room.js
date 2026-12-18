@@ -65,7 +65,7 @@
     document.querySelector(".map-capture-row > p")?.toggleAttribute("hidden", !!view.host);
     renderConquest(view.conquest);
     renderThrone(people);
-    MapApp.renderAnimals(view.animalCounts);
+    MapApp.renderAnimals(empty ? [] : view.animalCounts);
     const mbtiHead = document.getElementById("map-mbti-head");
     if (mbtiHead) {
       mbtiHead.hidden = !view.mbtiHeadline;
