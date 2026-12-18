@@ -726,6 +726,11 @@ textarea {
     cursor: zoom-in;
   }
 
+  /* 지도방 안내는 "두 손가락으로" 라 마우스엔 안 맞음. PC 는 지도 위 "크게 보기" 버튼으로 충분 */
+  .map-page-room .map-zoom-hint {
+    display: none;
+  }
+
   .korea-wrap .cluster-pin,
   .korea-wrap .host-pin,
   .korea-wrap .pin-name,
