@@ -31,6 +31,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <th:block th:replace="~{fragments/head :: commonCss}"/>
   <link rel="stylesheet" th:href="@{/css/main.css}">
+  <th:block th:replace="~{fragments/head :: theme}"/>
 
   <th:block th:replace="~{fragments/head :: adsense}"/>
   <th:block th:replace="~{fragments/head :: ga}"/>
@@ -58,7 +59,7 @@
   }
   </script>
 </head>
-<body data-theme="light">
+<body>
 <header id="global-header" aria-label="Binary World 공통 메뉴"></header>
 
 <main class="map-page map-page-home">

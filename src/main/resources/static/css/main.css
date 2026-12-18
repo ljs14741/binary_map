@@ -3153,3 +3153,124 @@ body.is-sheet-open {
     margin-bottom: 22px;
   }
 }
+
+/* 다크 테마: 공용 헤더의 테마 버튼(bw_theme 쿠키)을 따라 html[data-theme] 가 바뀜 (fragments/head :: theme)
+   따뜻한 밤색 바탕에 크림 글자. 지도 땅·핀 색은 그대로 두고 바다만 밤바다로 (공유 이미지는 안 바뀜) */
+html[data-theme="dark"] {
+  --bg: #17110e;
+  --ink: #f6ece4;
+  --muted: #b9a497;
+  --card: #231a16;
+  --surface: #2d221c;
+  --line: #3e2f27;
+  --soft: #c9b5a7;
+  --warm: #ff9b73;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(900px 420px at 8% -10%, rgba(255, 122, 89, 0.16), transparent 55%),
+    radial-gradient(720px 380px at 100% 8%, rgba(56, 130, 170, 0.14), transparent 50%),
+    radial-gradient(640px 320px at 70% 100%, rgba(52, 211, 153, 0.07), transparent 46%),
+    var(--bg);
+}
+
+/* 흰 면 → 밤색 면 */
+html[data-theme="dark"] .map-kicker {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] :is(.map-grade-badge, .map-score, .map-dual-card, .map-mine-link,
+  .map-copy, .map-save, .map-gb-nav, .map-img-sheet-down, .map-expand-close.is-open, .map-select-menu,
+  .map-form input, .map-form select, .map-form textarea, .map-select-btn) {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] :is(.map-card, .map-result) {
+  border-color: var(--line);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] :is(.map-rank li, .map-throne, .map-mbti-result, .map-sheet-panel, .map-full) {
+  background: var(--card);
+}
+
+html[data-theme="dark"] .map-rank li.is-rank-1 { background: linear-gradient(90deg, #4a3a12 0%, var(--card) 70%); }
+html[data-theme="dark"] .map-rank li.is-rank-2 { background: linear-gradient(90deg, #2f3640 0%, var(--card) 70%); }
+html[data-theme="dark"] .map-rank li.is-rank-3 { background: linear-gradient(90deg, #45301f 0%, var(--card) 70%); }
+html[data-theme="dark"] .map-rank li.is-rank-1.is-in::after { background: linear-gradient(110deg, transparent 32%, rgba(255, 230, 150, 0.16) 50%, transparent 68%); }
+html[data-theme="dark"] .map-rank li.is-rank-3.is-in::after { background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%); }
+
+/* 크림·살구 면 → 조금 밝은 밤색 */
+html[data-theme="dark"] :is(.map-cta-secondary, .map-fold, .map-animal, .map-sheet-close, .map-nudge, .map-warn,
+  .map-chem-fit, .map-rank em, .map-sheet-remove, .map-gb-list button, .map-select-menu li:hover,
+  .map-select-menu li.is-on, .map-hero-compat, .map-rank-more, .map-stat) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .map-next {
+  background: linear-gradient(180deg, #33231b 0%, #2a1d17 100%);
+  border-color: #5a3a2c;
+}
+
+html[data-theme="dark"] .map-my-rank { background: #3a3014; }
+html[data-theme="dark"] .map-account { background: #0f2e25; color: #6ee7b7; }
+html[data-theme="dark"] .map-account a { color: #6ee7b7; }
+html[data-theme="dark"] .map-conquest-bar { background: #3a2c24; }
+html[data-theme="dark"] .map-img-sheet-panel { background: var(--card); }
+html[data-theme="dark"] .map-sheet-handle { background: #4a3a30; }
+html[data-theme="dark"] .map-sheet-list li { border-bottom-color: var(--line); }
+html[data-theme="dark"] .map-toast { background: #f6ece4; color: #2a1f1a; }
+html[data-theme="dark"] .map-expand-btn { background: rgba(35, 26, 22, 0.88); color: var(--ink); }
+html[data-theme="dark"] :is(.drop-banner, .sido-bubble) { background: rgba(35, 26, 22, 0.95); color: var(--ink); }
+
+/* 글자색 */
+html[data-theme="dark"] :is(.map-host-sign, .map-stage-host-sign, .map-chem-pair) { color: var(--ink); }
+html[data-theme="dark"] :is(.map-stage-head span, .map-stage-caption, .map-zoom-hint, .map-stat span, .map-animal,
+  .map-rank-meta, .map-rank-place, .map-score-cell small, .map-sheet-close, .map-join-sub, .map-hero-compat,
+  .map-chem-key, .map-rank em) { color: var(--soft); }
+html[data-theme="dark"] :is(.map-chem-line, .map-chem-star, .map-rank-line, .map-chem-fit, .map-mbti-result p) { color: var(--warm); }
+html[data-theme="dark"] :is(.map-danger, .map-sheet-remove, .map-gb-list button) { color: #fb923c; }
+html[data-theme="dark"] :is(.map-birth-typed::placeholder, .map-select-btn.is-placeholder, .map-fold-row, .map-field small) { color: #8f796b; }
+html[data-theme="dark"] .map-score.is-wait { color: #6b574b; }
+html[data-theme="dark"] .map-error { color: #fb7185; }
+
+/* 색 섞기 기준을 흰색 → 카드색 */
+html[data-theme="dark"] .map-rank-tag { background: color-mix(in srgb, var(--tag) 22%, var(--card)); }
+html[data-theme="dark"] .map-stat.is-on {
+  border-color: color-mix(in srgb, var(--stat) 60%, var(--card));
+  background: color-mix(in srgb, var(--stat) 22%, var(--card));
+}
+html[data-theme="dark"] .map-throne { border-color: color-mix(in srgb, var(--throne, #f5c542) 45%, var(--card)); }
+html[data-theme="dark"] .map-mbti-result { border-color: color-mix(in srgb, var(--mbti, #3b82f6) 40%, var(--card)); }
+html[data-theme="dark"] .map-result-copy span { background: color-mix(in srgb, var(--score-color, var(--mint)) 26%, var(--card)); }
+
+/* 지도 판: 밤색 액자 + 밤바다. 땅·핀·이름표는 그대로라 글자가 잘 읽힘 */
+html[data-theme="dark"] .map-stage {
+  border-color: #6b5032;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 140, 100, 0.1), transparent 34%),
+    linear-gradient(180deg, #2a1f19 0%, #211813 100%);
+  color: var(--ink);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .korea-wrap {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 220, 150, 0.12), transparent 28%),
+    linear-gradient(180deg, #24465a 0%, #1f3f52 45%, #22423f 100%);
+}
+
+html[data-theme="dark"] .korea-wrap.is-expanded {
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* 1~3등 메달 동그라미는 밝은 색 그대로 (위 묶음 규칙보다 뒤·더 구체적으로) */
+html[data-theme="dark"] .map-rank li.is-rank-1 em { background: #f5c542; color: #3a2a20; }
+html[data-theme="dark"] .map-rank li.is-rank-2 em { background: #c5d0dc; color: #2a3340; }
+html[data-theme="dark"] .map-rank li.is-rank-3 em { background: #e0a070; color: #3a2414; }

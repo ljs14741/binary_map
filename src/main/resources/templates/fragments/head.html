@@ -18,6 +18,32 @@
   <link rel="stylesheet" href="https://binaryworld.kr/common/footer.css">
 </th:block>
 
+<!--/*
+  테마: 공용 헤더의 테마 버튼(bw_theme 쿠키, 다른 서브도메인과 같이 씀)을 따라 html[data-theme] 를 바꿈
+  #theme-style 은 헤더·푸터가 지금 테마를 읽는 표시. 없으면 헤더가 처음 온 사람에게 어두운 헤더를 보여 줌
+  일부러 @{} 없이 그냥 주소로 적음. 헤더가 href 의 light.css → dark.css 를 글자로 바꾸는데 해시가 붙으면 못 바꿈. 파일 내용은 비어 있어 캐시돼도 상관없음
+*/-->
+<th:block th:fragment="theme">
+  <link id="theme-style" rel="stylesheet" href="/css/theme-light.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function apply(theme) {
+        var dark = theme === 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#17110e' : '#fff4ea');
+      }
+      var m = document.cookie.match(/(?:^|;\s*)bw_theme=(light|dark)/);
+      var t = m ? m[1] : null;
+      try { t = t || localStorage.getItem('theme'); } catch (e) { }
+      apply(t);
+      if (t === 'dark') document.getElementById('theme-style').setAttribute('href', '/css/theme-dark.css');
+      document.addEventListener('bw:theme-change', function (e) { apply(e.detail && e.detail.theme); });
+    })();
+  </script>
+</th:block>
+
 <th:block th:fragment="adsense">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6890085609044109"
           crossorigin="anonymous"></script>
