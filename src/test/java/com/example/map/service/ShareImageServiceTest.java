@@ -1,6 +1,7 @@
 package com.example.map.service;
 
 import com.example.map.dto.MapConquest;
+import com.example.map.dto.MapPersonView;
 import com.example.map.dto.MapView;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +24,17 @@ class ShareImageServiceTest {
         byte[] png = service.render(view(7, conquest(7, "반전국 짝꿍", "제주·울산만 비었어요.", 8)));
         assertPng(png);
         assertThat(png.length).isGreaterThan(8_000);
+    }
+
+    @Test
+    void mapWithFriendsRendersPng() {
+        MapPersonView friend = new MapPersonView(1L, "민지", "부산 해운대구", "26", "26350", 90, "부랄짝꿍", "#ff2d95",
+                40, "어색짝꿍", "#f97316", null, null, null, null, null, null, null, null, null, null, null);
+        MapView base = view(1, conquest(2, "반전국 짝꿍", "", null));
+        MapView withFriend = new MapView(base.id(), base.hostName(), base.hostSido(), base.hostSidoCode(), base.hostSigunguCode(),
+                base.shareUrl(), false, false, 1, List.of(), List.of(), List.of(friend), base.hostBirthDate(),
+                base.hostAnimal(), base.hostAnimalEmoji(), base.hostStarSign(), base.hostStarEmoji(), base.conquest(), null, null);
+        assertPng(service.render(withFriend));
     }
 
     @Test
