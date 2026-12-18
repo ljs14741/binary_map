@@ -3099,3 +3099,57 @@ body.is-sheet-open {
 #name-compat {
   scroll-margin-top: calc(var(--header-h) + 12px);
 }
+
+/* PC(1024px 이상): 지도는 왼쪽 크게, 머리·폼·순위는 오른쪽. 폰은 한 줄 그대로
+   마지막 1fr 줄은 왼쪽 지도가 더 길 때 남는 높이를 받아서 오른쪽 칸 사이가 안 벌어지게 함 */
+@media (min-width: 1024px) {
+  .map-page-home,
+  .map-page-room {
+    display: grid;
+    width: min(1080px, calc(100% - 64px));
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 40px;
+    row-gap: 0;
+    align-items: start;
+    padding-top: 36px;
+  }
+
+  .map-page-home > *,
+  .map-page-room > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .map-page-home #sample-map,
+  .map-page-room #room-map {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    margin-top: 0;
+  }
+
+  .map-page-room #room-map {
+    grid-row: 1 / -1;
+  }
+
+  .map-page-home .map-hero { grid-row: 1; }
+  .map-page-home #create-map { grid-row: 2; }
+  .map-page-home #my-maps { grid-row: 3; }
+  .map-page-home #name-compat { grid-column: 1; grid-row: 4; }
+  .map-page-home #compat-result { grid-column: 1; grid-row: 5; }
+  .map-page-home #guestbook { grid-row: 4 / 7; }
+
+  .map-page-room .map-hero-room { grid-row: 1; }
+  .map-page-room #host-tools { grid-row: 2; }
+  .map-page-room #join-card { grid-row: 3; }
+  .map-page-room #join-result { grid-row: 4; }
+  .map-page-room .map-sample-rest { grid-row: 5; }
+
+  .map-page-room .map-hero-room .map-room-title {
+    font-size: 36px;
+  }
+
+  .map-page-home .map-hero {
+    margin-bottom: 22px;
+  }
+}
