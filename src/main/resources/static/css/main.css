@@ -3100,50 +3100,95 @@ body.is-sheet-open {
   scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
-/* PC(1024px 이상): 지도는 왼쪽 크게, 머리·폼·순위는 오른쪽. 폰은 한 줄 그대로
-   마지막 1fr 줄은 왼쪽 지도가 더 길 때 남는 높이를 받아서 오른쪽 칸 사이가 안 벌어지게 함 */
+/* PC(1024px 이상) 2단은 첫 화면(지도 + 머리·폼·버튼)까지만. 왼쪽 지도, 오른쪽 머리·폼
+   그 아래 긴 것(이름궁합·설명·순위·방명록)은 두 칸을 다 쓰는 가운데 한 칸 (한쪽 칸에 가두면 반대편이 빔)
+   오른쪽 마지막 칸의 1fr 줄이 왼쪽 지도가 더 길 때 남는 높이를 받아서 오른쪽 칸 사이가 안 벌어짐 */
 @media (min-width: 1024px) {
   .map-page-home,
   .map-page-room {
     display: grid;
     width: min(1080px, calc(100% - 64px));
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    grid-template-rows: repeat(5, auto) 1fr;
     column-gap: 40px;
     row-gap: 0;
     align-items: start;
     padding-top: 36px;
   }
 
-  .map-page-home > *,
-  .map-page-room > * {
-    grid-column: 2;
+  .map-page-home {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .map-page-room {
+    grid-template-rows: repeat(5, auto) 1fr;
+  }
+
+  /* 순위 칸은 껍데기만 풀어서, 목록은 아래 가운데 한 칸·"다음은 네 차례" 는 첫 화면 오른쪽 빈자리로 */
+  .map-page-room #rank-section {
+    display: contents;
+  }
+
+  .map-page-room #rank-section > * {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(720px, 100%);
     min-width: 0;
   }
 
-  .map-page-home #sample-map,
-  .map-page-room #room-map {
-    grid-column: 1;
-    grid-row: 1 / 4;
-    margin-top: 0;
+  /* 기본: 두 칸을 다 쓰는 가운데 한 칸 */
+  .map-page-home > *,
+  .map-page-room > * {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(720px, 100%);
+    min-width: 0;
   }
 
-  .map-page-room #room-map {
-    grid-row: 1 / -1;
+  /* 첫 화면 오른쪽 칸 */
+  .map-page-home > :is(.map-hero, #create-map, #my-maps),
+  .map-page-room > :is(.map-hero-room, #host-tools, #join-card, #join-result, .map-sample-rest) {
+    grid-column: 2;
+    justify-self: stretch;
+    width: auto;
   }
 
   .map-page-home .map-hero { grid-row: 1; }
   .map-page-home #create-map { grid-row: 2; }
   .map-page-home #my-maps { grid-row: 3; }
-  .map-page-home #name-compat { grid-column: 1; grid-row: 4; }
-  .map-page-home #compat-result { grid-column: 1; grid-row: 5; }
-  .map-page-home #guestbook { grid-row: 4 / 7; }
 
   .map-page-room .map-hero-room { grid-row: 1; }
   .map-page-room #host-tools { grid-row: 2; }
   .map-page-room #join-card { grid-row: 3; }
   .map-page-room #join-result { grid-row: 4; }
   .map-page-room .map-sample-rest { grid-row: 5; }
+
+  .map-page-room #rank-section > #guest-create-box {
+    grid-column: 2;
+    grid-row: 6;
+    justify-self: stretch;
+    width: auto;
+    margin-top: 4px;
+  }
+
+  /* 첫 화면 왼쪽 칸: 지도 */
+  .map-page-home #sample-map,
+  .map-page-room #room-map {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    justify-self: stretch;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .map-page-room #room-map {
+    grid-row: 1 / 7;
+  }
+
+  /* 2단이 끝나고 한 칸이 시작되는 곳은 조금 띄움 */
+  .map-page-home #name-compat,
+  .map-page-room #map-rank {
+    margin-top: 28px;
+  }
 
   .map-page-room .map-hero-room .map-room-title {
     font-size: 36px;

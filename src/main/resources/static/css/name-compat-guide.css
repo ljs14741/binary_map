@@ -164,11 +164,3 @@ html[data-theme="dark"] .name-guide-faq summary::after {
 html[data-theme="dark"] .name-guide-grades b {
   color: color-mix(in srgb, var(--grade) 80%, #fff);
 }
-
-/* PC 2단: 왼쪽 열 이름궁합 결과 아래 (main.css 의 1024px grid) */
-@media (min-width: 1024px) {
-  .map-page-home #name-compat-guide {
-    grid-column: 1;
-    grid-row: 6;
-  }
-}
