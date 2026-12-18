@@ -3274,3 +3274,27 @@ html[data-theme="dark"] .korea-wrap.is-expanded {
 html[data-theme="dark"] .map-rank li.is-rank-1 em { background: #f5c542; color: #3a2a20; }
 html[data-theme="dark"] .map-rank li.is-rank-2 em { background: #c5d0dc; color: #2a3340; }
 html[data-theme="dark"] .map-rank li.is-rank-3 em { background: #e0a070; color: #3a2414; }
+
+/* 다듬기: 숨김 처리 · 버튼 모서리 통일 */
+.map-stats[hidden],
+.map-zoom-hint[hidden],
+.map-story[hidden] {
+  display: none;
+}
+
+/* 폭을 꽉 채우는 버튼은 모서리 16px 하나로 (알약·14px·16px 가 섞여 있었음). 머리의 나란한 두 버튼만 알약 */
+.map-form button:not(.map-select-btn),
+.map-cta,
+.map-cta-secondary,
+.map-story,
+.map-save,
+.map-copy,
+.map-kakao,
+.map-invite-row .map-share,
+.map-next .map-next-cta {
+  border-radius: 16px;
+}
+
+.map-hero-actions .map-hero-cta {
+  border-radius: 999px;
+}

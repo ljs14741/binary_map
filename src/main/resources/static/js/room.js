@@ -56,6 +56,13 @@
     document.getElementById("stage-count").textContent = `${view.total}명 참여`;
     const people = MapApp.sortPeople(view.people);
     renderStats(view.counts);
+    // 빈 지도는 0 다섯 칸·확대 안내 대신 지도와 "첫 번째로 핀 찍기" 만 보이게
+    const empty = !view.total;
+    document.getElementById("map-stats").hidden = empty;
+    document.querySelector("#room-map .map-zoom-hint")?.toggleAttribute("hidden", empty);
+    // 방장은 "친구 초대" 칸에 같은 스토리 버튼이 있어서 아래 것은 숨김
+    document.getElementById("story-map")?.toggleAttribute("hidden", !!view.host);
+    document.querySelector(".map-capture-row > p")?.toggleAttribute("hidden", !!view.host);
     renderConquest(view.conquest);
     renderThrone(people);
     MapApp.renderAnimals(view.animalCounts);
@@ -155,9 +162,12 @@
       document.getElementById("join-edit").hidden = !editing || !card.hidden;
       document.getElementById("join-peek-create").hidden = editing || full || !card.hidden;
       document.getElementById("join-sub").hidden = full;
+      document.getElementById("join-open").textContent = view.total ? "📍 나도 핀 찍기" : "📍 첫 번째로 핀 찍기";
       document.getElementById("join-sub").textContent = editing
         ? `${mine.name}님 핀은 찍혀 있어요. 이제 내 지도 차례!`
-        : "닉네임·사는 곳·생일만 적으면 30초";
+        : view.total
+          ? "닉네임·사는 곳·생일만 적으면 30초"
+          : "아직 아무도 없어요. 지금 찍으면 1등 자리예요";
       if (editing) {
         joinedPrefill = {
           name: mine.name,
