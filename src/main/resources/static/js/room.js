@@ -3,6 +3,8 @@
   let view = node ? JSON.parse(node.textContent || "{}") : {};
   const token = MapApp.tokenOf(view.id);
   let me = { loggedIn: false, nickname: "" };
+  // 이미 핀을 찍은 사람이 "내 지도 만들기" 를 누르면 만들기 폼에 미리 채울 값
+  let joinedPrefill = null;
 
   boot();
 
@@ -64,7 +66,7 @@
     }
     renderRank(people);
     document.getElementById("host-tools").hidden = !view.host;
-    document.getElementById("guest-create").hidden = !!view.host;
+    document.getElementById("guest-create-box").hidden = !!view.host;
     fillJoinCard(people);
     if (view.host) {
       document.getElementById("edit-name").value = view.hostName;
@@ -147,12 +149,28 @@
     }
     if (bar) {
       bar.hidden = false;
-      document.getElementById("join-open").textContent = editing ? "✏️ 내 기록 고치기" : "📍 나도 핀 찍기";
-      document.getElementById("join-open").hidden = full || !card.hidden;
+      // 이미 핀을 찍은 사람의 다음 할 일은 내 지도 만들기. 고치기는 작은 글자 버튼으로
+      document.getElementById("join-open").hidden = editing || full || !card.hidden;
+      document.getElementById("join-create").hidden = !editing || !card.hidden;
+      document.getElementById("join-edit").hidden = !editing || !card.hidden;
+      document.getElementById("join-peek-create").hidden = editing || full || !card.hidden;
       document.getElementById("join-sub").hidden = full;
       document.getElementById("join-sub").textContent = editing
-        ? `${mine.name}님 핀은 이미 찍혀 있어요`
+        ? `${mine.name}님 핀은 찍혀 있어요. 이제 내 지도 차례!`
         : "닉네임·사는 곳·생일만 적으면 30초";
+      if (editing) {
+        joinedPrefill = {
+          name: mine.name,
+          sigunguCode: mine.sigunguCode || "",
+          birthDate: (mine.birthDate || "").slice(0, 10),
+          mbti: mine.mbti || "",
+          fromHost: view.hostName,
+          myRank: (people || []).indexOf(mine) + 1,
+          rankTotal: (people || []).length
+        };
+      } else {
+        joinedPrefill = null;
+      }
       const fullBox = document.getElementById("join-full");
       if (fullBox) {
         fullBox.hidden = !full;
@@ -308,9 +326,22 @@
       MapApp.track("guest_create_click", { total: view.total, place: "room_full" });
     });
     document.getElementById("guest-create")?.addEventListener("click", () => {
-      MapApp.track("guest_create_click", { total: view.total });
+      if (joinedPrefill) {
+        MapApp.savePrefill(joinedPrefill);
+      }
+      MapApp.track("guest_create_click", { total: view.total, place: "room_bottom" });
     });
     document.getElementById("join-open")?.addEventListener("click", openJoinCard);
+    document.getElementById("join-edit")?.addEventListener("click", openJoinCard);
+    document.getElementById("join-create")?.addEventListener("click", () => {
+      if (joinedPrefill) {
+        MapApp.savePrefill(joinedPrefill);
+      }
+      MapApp.track("guest_create_click", { total: view.total, place: "room_joined", rank: joinedPrefill?.myRank || 0 });
+    });
+    document.getElementById("join-peek-create")?.addEventListener("click", () => {
+      MapApp.track("guest_create_click", { total: view.total, place: "room_peek" });
+    });
     document.getElementById("join-form").addEventListener("submit", join);
     document.getElementById("host-edit").addEventListener("submit", updateHost);
     document.getElementById("host-edit-toggle")?.addEventListener("click", () => {
@@ -344,7 +375,12 @@
     const card = document.getElementById("join-card");
     card.dataset.open = "1";
     card.hidden = false;
-    document.getElementById("join-open").hidden = true;
+    ["join-open", "join-create", "join-edit", "join-peek-create"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.hidden = true;
+      }
+    });
     MapApp.track("join_open", { total: view.total });
     card.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }

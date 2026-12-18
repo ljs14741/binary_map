@@ -3047,3 +3047,31 @@ body.is-sheet-open {
 .map-join-sub[hidden] {
   display: none;
 }
+
+/* 지도 아래 작은 글자 버튼: 내 기록 고치기 · 핀은 나중에 내 지도부터 */
+.map-join-alt {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--coral-deep);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.map-join-alt[hidden] {
+  display: none;
+}
+
+.map-next-bottom {
+  margin-top: 18px;
+}
+
+.map-next-bottom[hidden] {
+  display: none;
+}

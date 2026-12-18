@@ -72,7 +72,12 @@
       <div class="map-join-bar" id="join-bar" th:hidden="${mapView.host()}" th:attr="data-max=${maxPeople}">
         <button type="button" class="map-cta map-join-open" id="join-open"
                 th:hidden="${mapView.total() >= maxPeople}">📍 나도 핀 찍기</button>
+        <a class="map-cta map-join-open" id="join-create" href="/#create-map" hidden>🗺️ 나도 내 지도 만들기</a>
         <p class="map-join-sub" id="join-sub" th:hidden="${mapView.total() >= maxPeople}">닉네임·사는 곳·생일만 적으면 30초</p>
+        <!--/* 이미 찍은 사람은 고치기, 아직인 사람은 구경만 하고 갈 수도 있으니 내 지도 만들기를 작게 */-->
+        <button type="button" class="map-join-alt" id="join-edit" hidden>내 기록 고치기</button>
+        <a class="map-join-alt" id="join-peek-create" href="/#create-map"
+           th:hidden="${mapView.total() >= maxPeople}">핀은 나중에, 내 지도부터 만들래요</a>
         <div class="map-full" id="join-full" th:hidden="${mapView.total() < maxPeople}">
           <strong th:text="|이 지도는 ${maxPeople}명이 꽉 찼어요|">이 지도는 60명이 꽉 찼어요</strong>
           <span>더는 핀을 못 찍어요. 대신 내 지도를 만들어 친구들을 불러 봐요.</span>
@@ -210,7 +215,11 @@
     </div>
     <div class="map-throne" id="map-throne" hidden></div>
     <ol class="map-rank" id="map-rank"></ol>
-    <a class="map-cta" id="guest-create" href="/#create-map" th:hidden="${mapView.host()}">나도 내 지도 만들기</a>
+    <div class="map-next map-next-bottom" id="guest-create-box" th:hidden="${mapView.host()}">
+      <p class="map-next-kicker">다음은 네 차례</p>
+      <p class="map-next-line">내 지도를 만들어 보내면 친구들이 내 동네에도 핀을 찍어요. 내 지도 1등은 누구일까?</p>
+      <a class="map-cta map-next-cta" id="guest-create" href="/#create-map">나도 내 지도 만들기</a>
+    </div>
   </section>
 
 </main>
