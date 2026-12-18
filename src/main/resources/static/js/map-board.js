@@ -118,7 +118,8 @@
     onDeletePerson = options.onDeletePerson || null;
     hostName = options.host.name;
     if (!svgCache) {
-      svgCache = await fetch("/img/korea-map.svg").then((res) => res.text());
+      // 해시 붙은 주소(템플릿 data-map-src)로 받아야 1년 캐시돼도 지도 바꿀 때 안 섞임
+      svgCache = await fetch(wrap.dataset.mapSrc || "/img/korea-map.svg").then((res) => res.text());
     }
     const canvas = document.createElement("div");
     canvas.className = "korea-canvas";

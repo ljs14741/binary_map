@@ -30,5 +30,7 @@ master 에 push → Jenkins `binaryworld-map` 잡이 `./gradlew clean build -x t
 - 다른 자바 사이트와 달리 DTO 는 Java `record`, DB 는 `map` (bitcoin 아님)
 - DB 설정은 `ddl-auto: validate`: 엔티티와 테이블이 다르면 **앱이 안 켜짐**. 테이블·칸을 바꾸려면 `src/main/resources/db/{날짜}_{내용}.sql` 을 만들어 **배포 전에 DB 에 먼저 실행** (코딩 표준 2.4). 고정 길이 칸은 DB 가 `char` 라 엔티티에 `@JdbcTypeCode(SqlTypes.CHAR)`
 
+- 정적 파일(css·js·img)은 주소에 내용 해시가 붙고 1년 캐시됨(`config/StaticCacheConfig`). 템플릿에선 꼭 `@{/js/…}` 로 적고, JS 에서 받는 파일은 템플릿 `data-*` 로 해시 주소를 넘김(예: 지도 SVG `data-map-src`)
+
 ## 규칙
 binary 코딩 표준: https://github.com/ljs14741/binaryworld/blob/master/CODING-STANDARD.md
