@@ -188,7 +188,7 @@
     const n = bural ? bural.count : 0;
     const bits = [view.hostSido];
     bits.push(`${view.total}명 참여`);
-    bits.push(`부랄친구 ${n}명`);
+    bits.push(`부랄짝꿍 ${n}명`);
     return bits.join(" · ");
   }
 
