@@ -1074,17 +1074,17 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.textBaseline = "top";
     ctx.fillStyle = "#2a1f1a";
-    ctx.font = `800 ${22 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+    ctx.font = `800 ${22 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
     ctx.fillText(fitText(ctx, title, width - pad * 2 - 120 * scale), pad, pad);
     ctx.fillStyle = "#8a6d52";
-    ctx.font = `700 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+    ctx.font = `700 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
     ctx.textAlign = "right";
     ctx.fillText(count, width - pad, pad + 6 * scale);
     ctx.textAlign = "left";
     let y = pad + 40 * scale;
     if (grade || conquest) {
       if (grade) {
-        ctx.font = `800 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `800 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         const gradeW = Math.min(width * 0.55, ctx.measureText(grade).width + 20 * scale);
         roundRect(ctx, pad, y, gradeW, 24 * scale, 12 * scale);
         ctx.fillStyle = "#fff";
@@ -1093,13 +1093,13 @@
         ctx.fillText(fitText(ctx, grade, gradeW - 16 * scale), pad + 10 * scale, y + 6 * scale);
         if (topPct) {
           ctx.fillStyle = "#f05a3a";
-          ctx.font = `800 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+          ctx.font = `800 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
           ctx.fillText(topPct, pad + gradeW + 10 * scale, y + 6 * scale);
         }
       }
       if (conquest) {
         ctx.fillStyle = "#8a6d52";
-        ctx.font = `700 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `700 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(fitText(ctx, conquest, width - pad * 2), pad, y + (grade ? 28 : 6) * scale);
       }
       y += boastH;
@@ -1116,7 +1116,7 @@
     if (caption.trim()) {
       y += 12 * scale;
       ctx.fillStyle = "#5c4a40";
-      ctx.font = `700 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `700 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText(caption, width / 2, y);
       ctx.textAlign = "left";
@@ -1138,17 +1138,17 @@
         const num = stat.querySelector("b")?.textContent || "0";
         const label = stat.querySelector("span")?.textContent || "";
         ctx.fillStyle = color;
-        ctx.font = `800 ${13 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(num, sx + 10 * scale, sy + 6 * scale);
         ctx.fillStyle = "#6b5344";
-        ctx.font = `700 ${9 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `700 ${9 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(fitText(ctx, label, col - 20 * scale), sx + 10 * scale, sy + 20 * scale);
       });
       y += (stats.length > 3 ? 78 : 42) * scale;
     }
     if (animals.length) {
       ctx.fillStyle = "#5c4a40";
-      ctx.font = `700 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `700 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText(fitText(ctx, animals.map((item) => item.textContent.trim()).join(" · "), width - pad * 2), width / 2, y);
       ctx.textAlign = "left";
@@ -1164,7 +1164,7 @@
       ctx.arc(pad + 22 * scale, ry + 25 * scale, 12 * scale, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#3a2a20";
-      ctx.font = `800 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText(String(index + 1), pad + 22 * scale, ry + 18 * scale);
       ctx.textAlign = "left";
@@ -1172,31 +1172,31 @@
       const tag = item.querySelector(".map-rank-tag")?.textContent || "";
       const line = item.querySelector(".map-rank-line")?.textContent || "";
       ctx.fillStyle = "#2a1f1a";
-      ctx.font = `800 ${14 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${14 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.fillText(fitText(ctx, name, 88 * scale), pad + 42 * scale, ry + 8 * scale);
       ctx.fillStyle = "#c45c2d";
-      ctx.font = `800 ${10 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${10 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.fillText(fitText(ctx, tag, 90 * scale), pad + 132 * scale, ry + 10 * scale);
       ctx.fillStyle = "#5c4a40";
-      ctx.font = `700 ${10 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `700 ${10 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.fillText(fitText(ctx, line, 180 * scale), pad + 42 * scale, ry + 28 * scale);
       const scores = [...item.querySelectorAll(".map-score-cell b")];
       ctx.textAlign = "right";
       ctx.fillStyle = scores[0] ? cssColorToRgb(scores[0].style.color || "#ff2d95") : "#2a1f1a";
-      ctx.font = `800 ${16 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${16 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       if (scores[0]) {
         ctx.fillText(scores[0].textContent, width - pad - 12 * scale, ry + 6 * scale);
       }
       if (scores[1]) {
         ctx.fillStyle = cssColorToRgb(scores[1].style.color || "#8a7468");
-        ctx.font = `800 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `800 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(scores[1].textContent, width - pad - 12 * scale, ry + 26 * scale);
       }
       ctx.textAlign = "left";
     });
     y += rankItems.length * 56 * scale + 12 * scale;
     ctx.fillStyle = "#8a6d52";
-    ctx.font = `800 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+    ctx.font = `800 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
     ctx.textAlign = "center";
     ctx.fillText("짝꿍지도 · map.binaryworld.kr", width / 2, canvas.height - 28 * scale);
     ctx.textAlign = "left";
@@ -1212,7 +1212,7 @@
       const py = oy + (parseFloat(el.style.top) / 100) * mapH + (parseFloat(style.getPropertyValue("--by")) || 0) * scale;
       const color = cssColorToRgb(style.getPropertyValue("--pin") || "#ff2d95");
       const label = el.textContent.replace(/\s+/g, " ").trim();
-      ctx.font = `800 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       const w = ctx.measureText(label).width + 18 * scale;
       const h = 22 * scale;
       roundRect(ctx, px - w / 2, py - h / 2, w, h, h / 2);
@@ -1239,7 +1239,7 @@
       const style = getComputedStyle(nameEl);
       const nx = parseFloat(style.getPropertyValue("--nx")) || 15;
       const ny = parseFloat(style.getPropertyValue("--ny")) || 0;
-      ctx.font = `800 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       const label = fitText(ctx, nameEl.textContent.trim(), 40 * scale);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1328,7 +1328,7 @@
     const H = 1920;
     const pad = 70;
     const inner = W - pad * 2;
-    const font = (weight, size) => `${weight} ${size}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+    const font = (weight, size) => `${weight} ${size}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
     const title = (document.getElementById("stage-title") || stage.querySelector(".map-stage-head strong"))?.textContent || "짝꿍지도";
     const count = (document.getElementById("stage-count") || stage.querySelector(".map-stage-head span"))?.textContent || "";
     const sign = (document.getElementById("stage-host-sign")?.textContent || "").trim();
@@ -1516,7 +1516,7 @@
     ctx.fillStyle = "#fff4ea";
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = "#2a1f1a";
-    ctx.font = `800 ${18 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+    ctx.font = `800 ${18 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     ctx.fillText(status, width / 2, 20 * scale);
@@ -1532,43 +1532,43 @@
       const score = box.querySelector("b")?.textContent || "";
       const label = box.querySelector("span")?.textContent || "";
       ctx.fillStyle = "#8a7468";
-      ctx.font = `700 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `700 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.fillText(fitText(ctx, small, boxW - 16 * scale), x + boxW / 2, y + 14 * scale);
       ctx.fillStyle = color;
-      ctx.font = `800 ${36 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${36 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.fillText(score, x + boxW / 2, y + 36 * scale);
       ctx.fillStyle = "#2a1f1a";
-      ctx.font = `800 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       ctx.fillText(fitText(ctx, label, boxW - 16 * scale), x + boxW / 2, y + 88 * scale);
     });
     let extraY = (dual.length ? 188 : 108) * scale;
     if (chemAnimals || chemLine || stars || starLine) {
       ctx.fillStyle = "#2a1f1a";
-      ctx.font = `800 ${13 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       if (chemAnimals) {
         ctx.fillText(fitText(ctx, chemRowText(card.querySelector(".map-chem-animals")), width - 48 * scale), width / 2, extraY);
         extraY += 22 * scale;
       }
       if (stars) {
         ctx.fillStyle = "#2a1f1a";
-        ctx.font = `800 ${13 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(fitText(ctx, chemRowText(card.querySelector(".map-stars")), width - 48 * scale), width / 2, extraY);
         extraY += 22 * scale;
       }
       if (chemLine) {
         ctx.fillStyle = "#c45c2d";
-        ctx.font = `800 ${13 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(fitText(ctx, chemLine, width - 48 * scale), width / 2, extraY);
         extraY += 20 * scale;
       }
       if (starLine) {
         ctx.fillStyle = "#c45c2d";
-        ctx.font = `800 ${13 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(fitText(ctx, starLine, width - 48 * scale), width / 2, extraY);
       }
     }
     ctx.fillStyle = "#8a6d52";
-    ctx.font = `800 ${11 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+    ctx.font = `800 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
     ctx.fillText("짝꿍지도 · map.binaryworld.kr", width / 2, height - 28 * scale);
     ctx.textAlign = "left";
     return blobFromCanvas(canvas);
@@ -1630,6 +1630,22 @@
     requestAnimationFrame(() => sheet.classList.add("is-open"));
   }
 
+  /** 폰트를 쓰는 글자 조각만 받아 오므로, 캔버스에 그릴 글자 조각을 미리 받아 둠 */
+  async function loadCanvasFont(element) {
+    if (!document.fonts || !document.fonts.load) {
+      return;
+    }
+    const sample = `${element.textContent || ""} 짝꿍지도 전국 정복도 명 참여 위 스토리 링크 QR 0123456789%`;
+    try {
+      await Promise.race([
+        Promise.all([700, 800].map((weight) => document.fonts.load(`${weight} 16px "Pretendard Variable"`, sample))),
+        wait(1500)
+      ]);
+    } catch (error) {
+      // 못 받아도 기본 글꼴로 그림
+    }
+  }
+
   async function captureShare(element, options = {}) {
     if (!element) {
       showToast("저장할 화면이 없어요.");
@@ -1639,6 +1655,7 @@
     track(options.story ? "story_share" : "image_save", { place: options.place || "unknown" });
     showToast("이미지 만드는 중...");
     try {
+      await loadCanvasFont(element);
       const blob = options.story
         ? await drawStoryCard(element, options)
         : element.id === "map-stage" || element.classList.contains("map-stage")
