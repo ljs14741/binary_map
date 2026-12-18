@@ -1232,10 +1232,10 @@
 
   function drawPins(ctx, wrap, ox, oy, mapW, mapH, scale) {
     const names = [...wrap.querySelectorAll(".pin-name:not(.is-crowded)")];
-    names.forEach((nameEl) => {
+    const hostNames = names.filter((nameEl) => nameEl.classList.contains("is-host"));
+    names.filter((nameEl) => !hostNames.includes(nameEl)).forEach((nameEl) => {
       const px = ox + (parseFloat(nameEl.style.left) / 100) * mapW;
       const py = oy + (parseFloat(nameEl.style.top) / 100) * mapH;
-      const host = nameEl.classList.contains("is-host");
       const style = getComputedStyle(nameEl);
       const nx = parseFloat(style.getPropertyValue("--nx")) || 15;
       const ny = parseFloat(style.getPropertyValue("--ny")) || 0;
@@ -1245,9 +1245,9 @@
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
       ctx.lineWidth = 4 * scale;
-      ctx.strokeStyle = host ? "#fff6cf" : "#fff8ea";
+      ctx.strokeStyle = "#fff8ea";
       ctx.strokeText(label, px + nx * scale, py + ny * scale);
-      ctx.fillStyle = host ? "#9a7408" : "#3d2a20";
+      ctx.fillStyle = "#3d2a20";
       ctx.fillText(label, px + nx * scale, py + ny * scale);
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
@@ -1272,6 +1272,28 @@
         ctx.lineWidth = (many ? 1.5 : 2) * scale;
         ctx.stroke();
       });
+    });
+    // 방장 이름표는 화면처럼 핀 위에 금색 알약으로
+    hostNames.forEach((nameEl) => {
+      const style = getComputedStyle(nameEl);
+      const px = ox + (parseFloat(nameEl.style.left) / 100) * mapW + (parseFloat(style.getPropertyValue("--nx")) || 15) * scale;
+      const py = oy + (parseFloat(nameEl.style.top) / 100) * mapH + (parseFloat(style.getPropertyValue("--ny")) || 0) * scale;
+      ctx.font = `800 ${11 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
+      const label = fitText(ctx, nameEl.textContent.trim(), 40 * scale);
+      const w = ctx.measureText(label).width + 14 * scale;
+      const h = 18 * scale;
+      roundRect(ctx, px - w / 2, py - h / 2, w, h, h / 2);
+      ctx.fillStyle = "#fff6cf";
+      ctx.fill();
+      ctx.lineWidth = 1.5 * scale;
+      ctx.strokeStyle = "#f5c542";
+      ctx.stroke();
+      ctx.fillStyle = "#7a5a00";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, px, py + 0.5 * scale);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
     });
   }
 

@@ -166,7 +166,8 @@
     });
     const hostPin = createHostPin(hostPoint, options.host.name);
     layer.appendChild(hostPin);
-    nameLayer.appendChild(createPinName(
+    // 방장 이름표는 핀 층 위에 둠. 이름 층(핀 아래)에 두면 같은 동네 친구 핀에 가려짐
+    layer.appendChild(createPinName(
       hostPoint[0],
       hostPoint[1],
       clipNick(options.host.name) || "나",
@@ -924,6 +925,7 @@
       }
       return free;
     });
+    placeHostLabel(canvas, items, width, height, zoom);
     const firstTry = place(items, []);
     const tally = new Map();
     items.forEach((item, i) => {
@@ -999,6 +1001,59 @@
       item.el.classList.toggle("is-crowded", !item.fixed && (grouped.has(item.sido) || !shown[rest.indexOf(item)]));
     });
     applyFilter();
+  }
+
+  /**
+   * 방장 이름표를 핀이 없는 쪽(오른쪽 → 왼쪽 → 위 → 아래 → 대각선)에 붙임
+   * 같은 동네·옆 동네 친구 핀이 몰려 있으면 오른쪽 고정 자리는 핀에 덮였음
+   * 빈 쪽이 없으면 가장 덜 겹치는 쪽. 이름표가 핀 위 층이라 겹쳐도 글자는 보임
+   */
+  function placeHostLabel(canvas, items, width, height, zoom) {
+    const host = items.find((item) => item.el.classList.contains("is-host"));
+    if (!host) {
+      return;
+    }
+    const pinBox = (el, r) => {
+      const x = (parseFloat(el.style.left) / 100) * width * zoom;
+      const y = (parseFloat(el.style.top) / 100) * height * zoom;
+      return { l: x - r, r: x + r, t: y - r, b: y + r };
+    };
+    const pins = [...canvas.querySelectorAll(".cluster-pin")].map((el) => {
+      const count = el.querySelectorAll(".cluster-dot").length;
+      return pinBox(el, count > 1 ? 8 + Math.min(count, 8) * 1.4 : 8);
+    });
+    const hx = (parseFloat(host.el.style.left) / 100) * width * zoom;
+    const hy = (parseFloat(host.el.style.top) / 100) * height * zoom;
+    const w = host.el.offsetWidth + 2;
+    const h = host.el.offsetHeight + 2;
+    const gap = 13;
+    const spots = [
+      [gap + w / 2, 0], [-(gap + w / 2), 0], [0, -(gap + h / 2)], [0, gap + h / 2],
+      [gap + w / 2, -(gap + h / 2) + 4], [-(gap + w / 2), -(gap + h / 2) + 4],
+      [gap + w / 2, gap + h / 2 - 4], [-(gap + w / 2), gap + h / 2 - 4]
+    ];
+    const boxAt = ([dx, dy]) => ({ l: hx + dx - w / 2, r: hx + dx + w / 2, t: hy + dy - h / 2, b: hy + dy + h / 2 });
+    const inside = (box) => box.l >= 0 && box.r <= width * zoom && box.t >= 0 && box.b <= height * zoom;
+    const hits = (box) => pins.filter((pin) => boxHit(pin, box)).length;
+    let best = spots[0];
+    let bestHits = Infinity;
+    for (const spot of spots) {
+      const box = boxAt(spot);
+      if (!inside(box)) {
+        continue;
+      }
+      const n = hits(box);
+      if (n < bestHits) {
+        best = spot;
+        bestHits = n;
+      }
+      if (n === 0) {
+        break;
+      }
+    }
+    host.el.style.setProperty("--nx", `${best[0]}px`);
+    host.el.style.setProperty("--ny", `${best[1]}px`);
+    host.box = boxAt(best);
   }
 
   function openExpand(wrap) {
