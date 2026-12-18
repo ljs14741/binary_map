@@ -3206,6 +3206,11 @@ body.is-sheet-open {
     font-size: 36px;
   }
 
+  /* 오른쪽 칸에선 위아래 카드와 왼쪽 끝을 맞춤 (폰에선 지도 액자 안쪽에 맞춰 10px 들여 씀) */
+  .map-page-room .map-sample-rest .map-capture-row {
+    margin: 0 0 4px;
+  }
+
   .map-page-home .map-hero {
     margin-bottom: 22px;
   }
