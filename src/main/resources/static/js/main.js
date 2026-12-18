@@ -20,6 +20,13 @@
     MapApp.track("hero_create_click");
     openCreate();
   });
+  document.getElementById("hero-compat")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    MapApp.track("hero_compat_click");
+    const target = document.getElementById("name-compat");
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
   document.getElementById("kakao-share")?.addEventListener("click", () => {
     MapApp.shareKakao({
       title: "짝꿍지도 · 내 친구들은 어디 살까",

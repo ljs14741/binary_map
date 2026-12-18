@@ -3075,3 +3075,27 @@ body.is-sheet-open {
 .map-next-bottom[hidden] {
   display: none;
 }
+
+/* 메인 머리: 이름궁합 칸 바로가기 (내 지도 만들기보다 한 단계 약하게) */
+.map-hero-compat {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border: 1px solid #ffd4c6;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.85);
+  color: #5c4a40;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.map-hero-compat b {
+  color: var(--coral-deep);
+  font-weight: 800;
+}
+
+#name-compat {
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
