@@ -121,8 +121,12 @@
     if (!card) {
       return;
     }
+    const bar = document.getElementById("join-bar");
     if (view.host) {
       card.hidden = true;
+      if (bar) {
+        bar.hidden = true;
+      }
       return;
     }
     let joined = MapApp.joinedName(view.id);
@@ -131,8 +135,17 @@
       MapApp.setJoined(view.id, "");
       joined = "";
     }
-    card.hidden = false;
     const editing = !!mine;
+    // 폼은 지도 아래에 접어 두고 버튼을 눌러야 펼침. 지도를 먼저 보여 주려는 것
+    card.hidden = card.dataset.open !== "1";
+    if (bar) {
+      bar.hidden = false;
+      document.getElementById("join-open").textContent = editing ? "✏️ 내 기록 고치기" : "📍 나도 핀 찍기";
+      document.getElementById("join-open").hidden = !card.hidden;
+      document.getElementById("join-sub").textContent = editing
+        ? `${mine.name}님 핀은 이미 찍혀 있어요`
+        : "닉네임·사는 곳·생일만 적으면 30초";
+    }
     document.getElementById("join-kicker").textContent = editing ? "내 기록" : "바로 참여";
     document.getElementById("join-title").textContent = editing
       ? "잘못 적었으면 여기서 바꿔요"
@@ -282,6 +295,7 @@
     document.getElementById("guest-create")?.addEventListener("click", () => {
       MapApp.track("guest_create_click", { total: view.total });
     });
+    document.getElementById("join-open")?.addEventListener("click", openJoinCard);
     document.getElementById("join-form").addEventListener("submit", join);
     document.getElementById("host-edit").addEventListener("submit", updateHost);
     document.getElementById("host-edit-toggle")?.addEventListener("click", () => {
@@ -311,6 +325,25 @@
     });
   }
 
+  function openJoinCard() {
+    const card = document.getElementById("join-card");
+    card.dataset.open = "1";
+    card.hidden = false;
+    document.getElementById("join-open").hidden = true;
+    MapApp.track("join_open", { total: view.total });
+    card.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  }
+
+  function closeJoinCard() {
+    const card = document.getElementById("join-card");
+    card.dataset.open = "";
+    card.hidden = true;
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   async function join(event) {
     event.preventDefault();
     const error = document.getElementById("join-error");
@@ -333,6 +366,7 @@
           }
         });
         MapApp.setJoined(view.id, data.guestName);
+        closeJoinCard();
         await render(data.map);
         MapApp.showToast("내 정보를 바꿨어요.");
       } else {
@@ -347,6 +381,7 @@
         });
         MapApp.setJoined(view.id, data.guestName);
         MapApp.track("guest_join_success", { rank: data.myRank, total: data.rankTotal });
+        closeJoinCard();
         await playReveal(data);
         await render(data.map);
         MapApp.celebrateJoin(data.guestName);

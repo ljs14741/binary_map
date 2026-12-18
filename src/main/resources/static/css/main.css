@@ -2661,3 +2661,106 @@ body.is-sheet-open {
     width: min(520px, calc(100% - 32px));
   }
 }
+
+/* 지도방: 폰 첫 화면에 지도와 "나도 핀 찍기" 가 같이 보이게 머리를 줄임 */
+.map-hero-room {
+  margin-bottom: 14px;
+}
+
+.map-hero-room .map-kicker {
+  margin-bottom: 8px;
+}
+
+.map-hero-room .map-room-title {
+  margin-bottom: 4px;
+  font-size: clamp(26px, 7.4vw, 34px);
+  line-height: 1.2;
+}
+
+.map-hero-room .map-host-sign {
+  display: inline;
+  margin: 0;
+  font-size: 14px;
+}
+
+.map-hero-room .map-host-sign:not([hidden])::after {
+  content: " · ";
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.map-hero-room .map-lead {
+  display: inline;
+  font-size: 14px;
+}
+
+.map-hero-room .map-grade {
+  margin: 10px 0 8px;
+}
+
+.map-hero-room .map-conquest-text {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.map-page-room .map-stage-head {
+  display: none;
+}
+
+.map-page-room .map-stage {
+  padding-top: 12px;
+}
+
+.map-join-bar {
+  margin: 12px 2px 4px;
+  text-align: center;
+}
+
+.map-join-bar[hidden] {
+  display: none;
+}
+
+.map-join-bar .map-join-open {
+  padding: 16px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.map-join-sub {
+  margin: 8px 0 0;
+  color: #8a6d52;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.map-join-card {
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
+
+.map-sample-room {
+  margin-bottom: 18px;
+  scroll-margin-top: calc(var(--header-h) + 8px);
+}
+
+.map-hero-room .map-host-sign[hidden] {
+  display: none;
+}
+
+/* 메인: 머리 바로 아래 예시 지도 */
+.map-hero .map-tagline + .map-lead {
+  max-width: 34em;
+}
+
+.map-sample-home {
+  margin-top: -6px;
+}
+
+.map-sample-conquest {
+  margin: 0 2px 14px;
+}
+
+.map-sample-conquest .map-grade {
+  margin-top: 4px;
+}

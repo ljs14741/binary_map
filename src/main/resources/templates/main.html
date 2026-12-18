@@ -68,8 +68,8 @@
       <span class="map-title-pin" aria-hidden="true"></span>
       <span class="map-title-text">짝꿍지도</span>
     </h1>
-    <p class="map-tagline">내 주변에 짝꿍이<br>몇 명일까?</p>
-    <p class="map-lead">이름 두 개로 궁합을 봐요.<br>내 지도를 만들고 링크를 보내면, 친구가 사는 곳에 핀이 찍혀요.</p>
+    <p class="map-tagline">내 주변에 짝꿍이 몇 명일까?</p>
+    <p class="map-lead">내 지도 링크를 보내면 친구가 사는 동네에 핀이 찍히고, 이름궁합 순위가 매겨져요.</p>
     <div class="map-hero-actions">
       <a class="map-cta map-hero-cta" id="hero-create" href="#create-map">내 지도 만들기</a>
       <button type="button" class="map-share" id="kakao-share" data-share="home">
@@ -79,43 +79,53 @@
     </div>
   </section>
 
-  <section class="map-card" aria-label="이름궁합">
-    <p class="map-card-kicker">1. 이름궁합</p>
-    <h2>두 닉네임 궁합 보기</h2>
-    <p class="map-sample-lead">두 이름을 한 글자씩 섞은 뒤 획수를 접어서 점수를 내요.</p>
-    <div id="compat-sample" class="map-fold-demo" aria-hidden="true"></div>
-    <form id="compat-form" class="map-form">
-      <label>
-        내 이름 (닉네임)
-        <input id="host-name" type="text" name="hostName" minlength="2" maxlength="8" placeholder="수현" autocomplete="off" required>
-      </label>
-      <label>
-        상대 이름 (닉네임)
-        <input id="guest-name" type="text" name="guestName" minlength="2" maxlength="8" placeholder="민지" autocomplete="off" required>
-      </label>
-      <div class="map-region-row">
-        <div class="map-field">
-          <span>내 MBTI</span>
-          <select id="host-mbti">
-            <option value="" selected>잘 모르겠어요</option>
-          </select>
+  <section id="sample-map" class="map-sample map-sample-home" aria-label="짝꿍지도 예시">
+    <div class="map-stage">
+      <div class="map-stage-head">
+        <div class="map-stage-host">
+          <strong>예시 · 수현님의 짝꿍지도</strong>
+          <p class="map-stage-host-sign" th:text="${sampleHostSign}">🐯 호랑이 · 👯 쌍둥이</p>
         </div>
-        <div class="map-field">
-          <span>상대 MBTI</span>
-          <select id="guest-mbti">
-            <option value="" selected>잘 모르겠어요</option>
-          </select>
-        </div>
+        <span th:text="|${sampleTotal}명 참여|">12명 참여</span>
       </div>
-      <p id="compat-error" class="map-error" hidden></p>
-      <button type="submit" id="compat-submit">궁합 보기</button>
-    </form>
+      <div class="korea-wrap" id="korea-wrap" aria-label="대한민국 시군구 예시 지도"></div>
+      <p class="map-zoom-hint">지도를 크게 볼 수 있어요</p>
+      <div class="map-stats" id="map-stats">
+        <button type="button" class="map-stat" th:each="count : ${sampleCounts}"
+                th:style="|--stat:${count.color()}|"
+                th:attr="data-filter=${count.filterKey()}">
+          <b th:text="${count.count()}">24</b>
+          <span th:text="${count.label()}">부랄짝꿍</span>
+        </button>
+      </div>
+      <div class="map-animals" id="map-animals" hidden></div>
+      <p class="map-mbti-head" id="map-mbti-head" th:hidden="${sampleMbtiHeadline == null}" th:text="${sampleMbtiHeadline}">F가 12명, T는 1명</p>
+    </div>
+    <div class="map-sample-conquest">
+      <div class="map-grade">
+        <span class="map-grade-badge" th:text="|${sampleConquest.gradeEmoji()} ${sampleConquest.grade()}|">👑 전국구 인맥왕</span>
+        <span class="map-grade-top" th:if="${sampleConquest.topPercent() != null}" th:text="|상위 ${sampleConquest.topPercent()}%|">상위 8%</span>
+      </div>
+      <div class="map-conquest">
+        <div class="map-conquest-bar">
+          <i th:style="|width:${sampleConquest.percent()}%|"></i>
+        </div>
+        <p class="map-conquest-text" th:text="|전국 정복도 ${sampleConquest.percent()}% · ${sampleConquest.sidoFilled()}/${sampleConquest.sidoTotal()}개 시도|">전국 정복도 65% · 11/17개 시도</p>
+      </div>
+    </div>
+    <div class="map-throne" style="--throne:#ff2d95">
+      <span class="map-throne-crown" aria-hidden="true">👑</span>
+      <span class="map-throne-body">
+        <small>지금 수현님의 1등 짝꿍</small>
+        <strong>민지</strong>
+        <em>💖 부랄짝꿍</em>
+      </span>
+      <b>97</b>
+    </div>
   </section>
 
-  <section id="compat-result" class="map-result" hidden></section>
-
   <section id="create-map" class="map-card">
-    <p class="map-card-kicker">2. 내 지도</p>
+    <p class="map-card-kicker">내 지도</p>
     <h2>내 짝꿍지도 만들기</h2>
     <p class="map-sample-lead" id="create-lead">로그인 없이 바로 만들어요. 만든 뒤에 카카오 로그인하면 휴대폰을 바꿔도 다시 열 수 있어요.</p>
     <p id="account-bar" class="map-account" hidden></p>
@@ -163,61 +173,49 @@
   </section>
 
   <section id="my-maps" class="map-card" hidden>
-    <p class="map-card-kicker" id="my-maps-kicker">2. 내 지도</p>
+    <p class="map-card-kicker" id="my-maps-kicker">내 지도</p>
     <h2 id="my-maps-title">내 짝꿍지도 열기</h2>
     <p id="account-bar-maps" class="map-account" hidden></p>
     <p class="map-sample-lead" id="my-maps-lead"></p>
     <ul class="map-mine" id="my-maps-list"></ul>
   </section>
 
-  <section id="sample-map" class="map-sample">
-    <p class="map-card-kicker">미리보기</p>
-    <h2>친구가 들어오면<br>이렇게 보여요</h2>
-    <p class="map-sample-lead">친구가 들어오면 지도가 칠해지고, 1등 왕좌와 전국 정복도가 생겨요.</p>
-
-    <div class="map-grade">
-      <span class="map-grade-badge" th:text="|${sampleConquest.gradeEmoji()} ${sampleConquest.grade()}|">👑 전국구 인맥왕</span>
-      <span class="map-grade-top" th:if="${sampleConquest.topPercent() != null}" th:text="|상위 ${sampleConquest.topPercent()}%|">상위 8%</span>
-    </div>
-    <div class="map-conquest">
-      <div class="map-conquest-bar">
-        <i th:style="|width:${sampleConquest.percent()}%|"></i>
-      </div>
-      <p class="map-conquest-text" th:text="|전국 정복도 ${sampleConquest.percent()}% · ${sampleConquest.sidoFilled()}/${sampleConquest.sidoTotal()}개 시도|">전국 정복도 65% · 11/17개 시도</p>
-    </div>
-
-    <div class="map-stage">
-      <div class="map-stage-head">
-        <div class="map-stage-host">
-          <strong>수현님의 짝꿍지도</strong>
-          <p class="map-stage-host-sign" th:text="${sampleHostSign}">🐯 호랑이 · 👯 쌍둥이</p>
+  <section class="map-card" aria-label="이름궁합">
+    <p class="map-card-kicker">이름궁합</p>
+    <h2>두 닉네임 궁합 보기</h2>
+    <p class="map-sample-lead">두 이름을 한 글자씩 섞은 뒤 획수를 접어서 점수를 내요.</p>
+    <div id="compat-sample" class="map-fold-demo" aria-hidden="true"></div>
+    <form id="compat-form" class="map-form">
+      <label>
+        내 이름 (닉네임)
+        <input id="host-name" type="text" name="hostName" minlength="2" maxlength="8" placeholder="수현" autocomplete="off" required>
+      </label>
+      <label>
+        상대 이름 (닉네임)
+        <input id="guest-name" type="text" name="guestName" minlength="2" maxlength="8" placeholder="민지" autocomplete="off" required>
+      </label>
+      <div class="map-region-row">
+        <div class="map-field">
+          <span>내 MBTI</span>
+          <select id="host-mbti">
+            <option value="" selected>잘 모르겠어요</option>
+          </select>
         </div>
-        <span th:text="|${sampleTotal}명 참여|">12명 참여</span>
+        <div class="map-field">
+          <span>상대 MBTI</span>
+          <select id="guest-mbti">
+            <option value="" selected>잘 모르겠어요</option>
+          </select>
+        </div>
       </div>
-      <div class="korea-wrap" id="korea-wrap" aria-label="대한민국 시군구 예시 지도"></div>
-      <p class="map-zoom-hint">지도를 크게 볼 수 있어요</p>
-      <div class="map-stats" id="map-stats">
-        <button type="button" class="map-stat" th:each="count : ${sampleCounts}"
-                th:style="|--stat:${count.color()}|"
-                th:attr="data-filter=${count.filterKey()}">
-          <b th:text="${count.count()}">24</b>
-          <span th:text="${count.label()}">부랄짝꿍</span>
-        </button>
-      </div>
-      <div class="map-animals" id="map-animals" hidden></div>
-      <p class="map-mbti-head" id="map-mbti-head" th:hidden="${sampleMbtiHeadline == null}" th:text="${sampleMbtiHeadline}">F가 12명, T는 1명</p>
-    </div>
-    <div class="map-throne" style="--throne:#ff2d95">
-      <span class="map-throne-crown" aria-hidden="true">👑</span>
-      <span class="map-throne-body">
-        <small>지금 수현님의 1등 짝꿍</small>
-        <strong>민지</strong>
-        <em>💖 부랄짝꿍</em>
-      </span>
-      <b>97</b>
-    </div>
-    <ol class="map-rank" id="map-rank"></ol>
+      <p id="compat-error" class="map-error" hidden></p>
+      <button type="submit" id="compat-submit">궁합 보기</button>
+    </form>
   </section>
+
+  <section id="compat-result" class="map-result" hidden></section>
+
+
 
   <section class="map-card" id="guestbook" aria-label="방명록">
     <p class="map-card-kicker">의견</p>
