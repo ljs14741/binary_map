@@ -69,9 +69,15 @@
         <span id="stage-count" th:text="|${mapView.total()}명 참여|">0명 참여</span>
       </div>
       <div class="korea-wrap" id="korea-wrap" aria-label="대한민국 시군구 지도" th:attr="data-map-src=@{/img/korea-map.svg}"></div>
-      <div class="map-join-bar" id="join-bar" th:hidden="${mapView.host()}">
-        <button type="button" class="map-cta map-join-open" id="join-open">📍 나도 핀 찍기</button>
-        <p class="map-join-sub" id="join-sub">닉네임·사는 곳·생일만 적으면 30초</p>
+      <div class="map-join-bar" id="join-bar" th:hidden="${mapView.host()}" th:attr="data-max=${maxPeople}">
+        <button type="button" class="map-cta map-join-open" id="join-open"
+                th:hidden="${mapView.total() >= maxPeople}">📍 나도 핀 찍기</button>
+        <p class="map-join-sub" id="join-sub" th:hidden="${mapView.total() >= maxPeople}">닉네임·사는 곳·생일만 적으면 30초</p>
+        <div class="map-full" id="join-full" th:hidden="${mapView.total() < maxPeople}">
+          <strong th:text="|이 지도는 ${maxPeople}명이 꽉 찼어요|">이 지도는 60명이 꽉 찼어요</strong>
+          <span>더는 핀을 못 찍어요. 대신 내 지도를 만들어 친구들을 불러 봐요.</span>
+          <a class="map-cta" href="/#create-map" id="join-full-create">내 지도 만들기</a>
+        </div>
       </div>
       <p class="map-zoom-hint">두 손가락으로 지도를 크게 볼 수 있어요</p>
       <div class="map-stats" id="map-stats">

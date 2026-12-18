@@ -84,6 +84,7 @@ public class MapController {
         var view = coupleMapService.view(id, HostTokenSupport.read(request, id), KakaoAuth.userId(authentication));
         model.addAttribute("mapView", view);
         model.addAttribute("mapJson", objectMapper.writeValueAsString(view));
+        model.addAttribute("maxPeople", CoupleMapService.MAX_PEOPLE);
         addRegionAttrs(model);
         return "room";
     }

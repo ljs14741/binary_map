@@ -140,13 +140,23 @@
     const editing = !!mine;
     // 폼은 지도 아래에 접어 두고 버튼을 눌러야 펼침. 지도를 먼저 보여 주려는 것
     card.hidden = card.dataset.open !== "1";
+    // 정원이 찼으면 폼을 열기 전에 알림 (예전엔 다 적고 제출해야 거절됨)
+    const full = !editing && view.total >= Number(bar?.dataset.max || 60);
+    if (full) {
+      card.hidden = true;
+    }
     if (bar) {
       bar.hidden = false;
       document.getElementById("join-open").textContent = editing ? "✏️ 내 기록 고치기" : "📍 나도 핀 찍기";
-      document.getElementById("join-open").hidden = !card.hidden;
+      document.getElementById("join-open").hidden = full || !card.hidden;
+      document.getElementById("join-sub").hidden = full;
       document.getElementById("join-sub").textContent = editing
         ? `${mine.name}님 핀은 이미 찍혀 있어요`
         : "닉네임·사는 곳·생일만 적으면 30초";
+      const fullBox = document.getElementById("join-full");
+      if (fullBox) {
+        fullBox.hidden = !full;
+      }
     }
     document.getElementById("join-kicker").textContent = editing ? "내 기록" : "바로 참여";
     document.getElementById("join-title").textContent = editing
@@ -293,6 +303,9 @@
         imageUrl: view.ogImageUrl,
         place: "room_invite"
       });
+    });
+    document.getElementById("join-full-create")?.addEventListener("click", () => {
+      MapApp.track("guest_create_click", { total: view.total, place: "room_full" });
     });
     document.getElementById("guest-create")?.addEventListener("click", () => {
       MapApp.track("guest_create_click", { total: view.total });

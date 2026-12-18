@@ -3009,3 +3009,38 @@ body.is-sheet-open {
 .sido-bubble.is-dim {
   opacity: 0.25;
 }
+
+/* 정원 찬 지도 */
+.map-full {
+  display: grid;
+  gap: 6px;
+  padding: 16px 14px 14px;
+  border-radius: 16px;
+  background: #fffdf9;
+  border: 1px solid #ffd4c6;
+  text-align: center;
+}
+
+.map-full[hidden] {
+  display: none;
+}
+
+.map-full strong {
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+
+.map-full span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.map-full .map-cta {
+  margin-top: 6px;
+}
+
+.map-join-bar .map-join-open[hidden],
+.map-join-sub[hidden] {
+  display: none;
+}
