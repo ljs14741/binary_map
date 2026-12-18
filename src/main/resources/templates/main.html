@@ -31,6 +31,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <th:block th:replace="~{fragments/head :: commonCss}"/>
   <link rel="stylesheet" th:href="@{/css/main.css}">
+  <link rel="stylesheet" th:href="@{/css/name-compat-guide.css}">
   <th:block th:replace="~{fragments/head :: theme}"/>
 
   <th:block th:replace="~{fragments/head :: adsense}"/>
@@ -42,7 +43,7 @@
     "name": "짝꿍지도",
     "alternateName": "이름궁합 테스트",
     "url": "https://map.binaryworld.kr/",
-    "description": "두 이름으로 보는 이름궁합. 친구가 사는 곳에 핀이 찍히는 짝꿍지도.",
+    "description": "두 이름을 한 글자씩 섞어 획수로 점수를 내는 이름궁합 테스트. 부랄짝꿍부터 손절위기짝꿍까지 5단계 결과와 MBTI 궁합을 보고, 친구가 사는 동네에 핀이 찍히는 짝꿍지도를 만들어요.",
     "applicationCategory": "EntertainmentApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko",
@@ -220,7 +221,7 @@
 
   <section id="compat-result" class="map-result" hidden></section>
 
-
+  <th:block th:replace="~{fragments/name-compat-guide :: guide}"/>
 
   <section class="map-card" id="guestbook" aria-label="방명록">
     <p class="map-card-kicker">의견</p>
