@@ -8,6 +8,7 @@
     "43": "충북", "44": "충남", "45": "전북", "46": "전남", "47": "경북",
     "48": "경남", "50": "제주"
   };
+  const CAPITAL = ["11", "28", "41"];
   const SIGUNGU_XY = {
     11110: [0.02, -0.08], 11140: [0.04, 0.02], 11170: [-0.02, 0.18],
     11200: [0.18, 0.08], 11215: [0.32, 0.12], 11230: [0.18, -0.08],
@@ -185,7 +186,10 @@
     if (wrap.classList.contains("is-expanded")) {
       fitExpandedMap(wrap);
     }
-    requestAnimationFrame(() => canvas.classList.add("is-ready"));
+    requestAnimationFrame(() => {
+      canvas.classList.add("is-ready");
+      layoutLabels(wrap);
+    });
     applyFilter();
   }
 
@@ -566,7 +570,7 @@
         return;
       }
       const [nx, ny] = nameOffset(index, layout);
-      nameLayer.appendChild(createPinName(
+      const label = createPinName(
         cluster.x,
         cluster.y,
         caption,
@@ -575,7 +579,9 @@
         cluster.id,
         nx,
         ny
-      ));
+      );
+      label.dataset.sido = String(person.sidoCode || "");
+      nameLayer.appendChild(label);
     });
   }
 
@@ -725,6 +731,7 @@
     if (!canvas) {
       return;
     }
+    scheduleLayout(wrap);
     if (z.scale <= 1.02) {
       z.scale = 1;
       z.x = 0;
@@ -870,6 +877,129 @@
     wrap.style.top = `${Math.round(topGap + Math.max(0, availH - height) / 2)}px`;
   }
 
+  function scheduleLayout(wrap) {
+    window.clearTimeout(wrap._labelTimer);
+    wrap._labelTimer = window.setTimeout(() => layoutLabels(wrap), 140);
+  }
+
+  function boxHit(a, b) {
+    return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  }
+
+  /**
+   * 이름표 겹침 풀기. 수도권처럼 몰리면 이름 대신 "서울 18명" 묶음을 보여 주고, 누르면 목록
+   * 1. 화면 배율 기준으로 이름표 상자를 잡음 (이름표는 확대해도 글자 크기 고정)
+   * 2. 우선순위(방장 > 방금 들어온 사람 > 궁합 순) 대로 놓고, 겹치면 숨김
+   * 3. 한 시도에서 많이 숨으면 그 시도는 묶음 하나로 바꾸고 다시 놓음
+   */
+  function layoutLabels(wrap) {
+    const canvas = wrap ? mapCanvas(wrap) : null;
+    if (!canvas || !canvas.isConnected) {
+      return;
+    }
+    const zoom = zoomState(wrap).scale || 1;
+    canvas.style.setProperty("--z", String(zoom));
+    canvas.querySelectorAll(".sido-bubble").forEach((el) => el.remove());
+    const width = canvas.offsetWidth;
+    const height = canvas.offsetHeight;
+    if (!width || !height) {
+      return;
+    }
+    // 1.
+    const items = [...canvas.querySelectorAll(".pin-name:not(.is-drop)")].map((el, index) => {
+      const x = (parseFloat(el.style.left) / 100) * width * zoom + (parseFloat(el.style.getPropertyValue("--nx")) || 0);
+      const y = (parseFloat(el.style.top) / 100) * height * zoom + (parseFloat(el.style.getPropertyValue("--ny")) || 0);
+      const w = el.offsetWidth + 2;
+      const h = el.offsetHeight + 2;
+      const fixed = el.classList.contains("is-host") || el.classList.contains("is-fresh");
+      return { el, index, fixed, sido: el.dataset.sido || "", box: { l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 } };
+    }).sort((a, b) => (b.fixed - a.fixed) || (a.index - b.index));
+
+    // 2.
+    const place = (list, taken) => list.map((item) => {
+      const free = item.fixed || !taken.some((box) => boxHit(box, item.box));
+      if (free) {
+        taken.push(item.box);
+      }
+      return free;
+    });
+    const firstTry = place(items, []);
+    const tally = new Map();
+    items.forEach((item, i) => {
+      if (item.fixed || !item.sido) {
+        return;
+      }
+      const t = tally.get(item.sido) || { all: 0, hidden: 0 };
+      t.all += 1;
+      t.hidden += firstTry[i] ? 0 : 1;
+      tally.set(item.sido, t);
+    });
+
+    // 3.
+    // 많이 당겨 보면 묶지 않고 겹치는 이름만 숨김 (핀을 누르면 목록)
+    const grouped = new Set([...tally.entries()]
+      .filter(([, t]) => zoom < 2.5 && t.hidden >= 3 && t.hidden / t.all >= 0.3)
+      .map(([sido]) => sido));
+    const taken = items.filter((item) => item.fixed).map((item) => item.box);
+    const layer = canvas.querySelector(".cluster-layer");
+    // 서울·인천·경기가 같이 몰리면 "수도권" 묶음 하나로
+    const bundles = new Map();
+    grouped.forEach((sido) => {
+      const key = CAPITAL.includes(sido) ? "capital" : sido;
+      bundles.set(key, (bundles.get(key) || []).concat(sido));
+    });
+    bundles.forEach((sidos, key) => {
+      const clusters = clusterState.filter((cluster) => sidos.includes(String(cluster.people[0]?.sidoCode || "")));
+      if (!clusters.length || !layer) {
+        return;
+      }
+      const name = key === "capital" && sidos.length > 1 ? "수도권" : (SIDO_NAME[sidos[0]] || "");
+      const people = MapApp.sortPeople(clusters.flatMap((cluster) => cluster.people));
+      const cx = clusters.reduce((sum, c) => sum + c.x, 0) / clusters.length;
+      const cy = clusters.reduce((sum, c) => sum + c.y, 0) / clusters.length;
+      const spanX = Math.max(...clusters.map((c) => c.x)) - Math.min(...clusters.map((c) => c.x));
+      const bubble = document.createElement("button");
+      bubble.type = "button";
+      bubble.className = "sido-bubble";
+      bubble.style.left = `${(cx / VIEW.w) * 100}%`;
+      bubble.style.top = `${(cy / VIEW.h) * 100}%`;
+      bubble.style.setProperty("--pin", rankColorOf(people[0]));
+      bubble.innerHTML = `${escapeHtml(name)} <b>${people.length}</b>명`;
+      bubble.setAttribute("aria-label", `${name} ${people.length}명 목록 보기`);
+      bubble.dataset.labels = [...new Set(people.map(rankLabelOf).filter(Boolean))].join(",");
+      bubble.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openSheet({ id: `bundle-${key}`, name, count: people.length, people });
+      });
+      layer.appendChild(bubble);
+      const bx = (cx / VIEW.w) * width * zoom;
+      const by = (cy / VIEW.h) * height * zoom;
+      const bw = bubble.offsetWidth + 4;
+      const bh = bubble.offsetHeight + 4;
+      // 묶음은 핀 무리 옆(동쪽 먼저)에 붙여서 핀을 가리지 않게
+      const side = (spanX / VIEW.w) * width * zoom / 2 + bw / 2 + 10;
+      const spots = [[side, 0], [side, -bh], [side, bh], [-side, 0], [0, -bh * 1.6], [0, bh * 1.6], [0, 0]];
+      let chosen = spots[spots.length - 1];
+      for (const spot of spots) {
+        const tryBox = { l: bx + spot[0] - bw / 2, r: bx + spot[0] + bw / 2, t: by + spot[1] - bh / 2, b: by + spot[1] + bh / 2 };
+        const inside = tryBox.l >= 0 && tryBox.r <= width * zoom && tryBox.t >= 0;
+        if (inside && !taken.some((other) => boxHit(other, tryBox))) {
+          chosen = spot;
+          break;
+        }
+      }
+      bubble.style.setProperty("--bx", `${chosen[0]}px`);
+      bubble.style.setProperty("--by", `${chosen[1]}px`);
+      taken.push({ l: bx + chosen[0] - bw / 2, r: bx + chosen[0] + bw / 2, t: by + chosen[1] - bh / 2, b: by + chosen[1] + bh / 2 });
+    });
+    const rest = items.filter((item) => !item.fixed && !grouped.has(item.sido));
+    const shown = place(rest, taken);
+    items.forEach((item) => {
+      item.el.classList.toggle("is-crowded", !item.fixed && (grouped.has(item.sido) || !shown[rest.indexOf(item)]));
+    });
+    applyFilter();
+  }
+
   function openExpand(wrap) {
     if (!wrap || !finePointer() || wrap.classList.contains("is-expanded")) {
       return;
@@ -883,6 +1013,7 @@
     requestAnimationFrame(() => {
       fitExpandedMap(wrap);
       resetZoom(wrap, false);
+      layoutLabels(wrap);
     });
   }
 
@@ -1070,7 +1201,7 @@
       if (!finePointer() || wrap.classList.contains("is-expanded")) {
         return;
       }
-      if (event.target.closest(".cluster-pin, .host-pin, .pin-name, .map-expand-btn")) {
+      if (event.target.closest(".cluster-pin, .host-pin, .pin-name, .sido-bubble, .map-expand-btn")) {
         return;
       }
       openExpand(wrap);
@@ -1147,6 +1278,10 @@
       const on = !activeFilter || labels.includes(activeFilter);
       pin.classList.toggle("is-dim", !on);
       pin.classList.toggle("is-hot", !!activeFilter && on);
+    });
+    document.querySelectorAll(".sido-bubble").forEach((el) => {
+      const labels = (el.dataset.labels || "").split(",").filter(Boolean);
+      el.classList.toggle("is-dim", !!activeFilter && !labels.includes(activeFilter));
     });
     document.querySelectorAll(".pin-name[data-labels]").forEach((el) => {
       const labels = (el.dataset.labels || "").split(",").filter(Boolean);

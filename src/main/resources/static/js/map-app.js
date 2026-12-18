@@ -1204,8 +1204,34 @@
   }
 
   /** 화면의 핀·이름 위치(%)를 캔버스 좌표로 옮겨 그린다. 지도 카드와 스토리 카드가 같이 씀 */
+  /** 지도 화면의 "서울 18명" 묶음을 공유 이미지에도 같은 자리에 그림 */
+  function drawBubbles(ctx, wrap, ox, oy, mapW, mapH, scale) {
+    [...wrap.querySelectorAll(".sido-bubble")].forEach((el) => {
+      const style = getComputedStyle(el);
+      const px = ox + (parseFloat(el.style.left) / 100) * mapW + (parseFloat(style.getPropertyValue("--bx")) || 0) * scale;
+      const py = oy + (parseFloat(el.style.top) / 100) * mapH + (parseFloat(style.getPropertyValue("--by")) || 0) * scale;
+      const color = cssColorToRgb(style.getPropertyValue("--pin") || "#ff2d95");
+      const label = el.textContent.replace(/\s+/g, " ").trim();
+      ctx.font = `800 ${12 * scale}px Pretendard, Apple SD Gothic Neo, sans-serif`;
+      const w = ctx.measureText(label).width + 18 * scale;
+      const h = 22 * scale;
+      roundRect(ctx, px - w / 2, py - h / 2, w, h, h / 2);
+      ctx.fillStyle = "rgba(255, 253, 249, 0.96)";
+      ctx.fill();
+      ctx.lineWidth = 2 * scale;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      ctx.fillStyle = "#3d2a20";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, px, py + scale);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+    });
+  }
+
   function drawPins(ctx, wrap, ox, oy, mapW, mapH, scale) {
-    const names = [...wrap.querySelectorAll(".pin-name")];
+    const names = [...wrap.querySelectorAll(".pin-name:not(.is-crowded)")];
     names.forEach((nameEl) => {
       const px = ox + (parseFloat(nameEl.style.left) / 100) * mapW;
       const py = oy + (parseFloat(nameEl.style.top) / 100) * mapH;
@@ -1226,6 +1252,7 @@
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
     });
+    drawBubbles(ctx, wrap, ox, oy, mapW, mapH, scale);
     [...wrap.querySelectorAll(".cluster-pin, .host-pin")].forEach((pin) => {
       const px = ox + (parseFloat(pin.style.left) / 100) * mapW;
       const py = oy + (parseFloat(pin.style.top) / 100) * mapH;

@@ -2945,3 +2945,67 @@ body.is-sheet-open {
     animation: none !important;
   }
 }
+
+/* 이름표: 확대해도 글자 크기는 그대로(--z 로 되돌림), 겹치면 숨기고 시도 묶음으로 */
+.pin-name {
+  transform: translate(-50%, -50%)
+    translate(calc(var(--nx, 15px) / var(--z, 1)), calc(var(--ny, 0px) / var(--z, 1)))
+    scale(calc(1 / var(--z, 1)));
+}
+
+.pin-name.is-open {
+  transform: translate(-50%, -50%)
+    translate(calc(var(--nx, 15px) * 1.7 / var(--z, 1)), calc(var(--ny, 0px) * 1.7 / var(--z, 1)))
+    scale(calc(1 / var(--z, 1)));
+}
+
+.pin-name.is-crowded {
+  visibility: hidden;
+}
+
+.sido-bubble {
+  position: absolute;
+  z-index: 7;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 4px 9px 4px 8px;
+  border: 2px solid var(--pin, #ff2d95);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.95);
+  color: #3d2a20;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(42, 31, 26, 0.18);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%)
+    translate(calc(var(--bx, 0px) / var(--z, 1)), calc(var(--by, 0px) / var(--z, 1)))
+    scale(calc(1 / var(--z, 1)));
+  animation: bubble-in 0.4s ease both;
+}
+
+/* 핀도 확대해도 크기 고정: 핀 자리(왼쪽 위 0,0)를 기준으로 되돌림 */
+.cluster-pin,
+.host-pin {
+  transform-origin: 0 0;
+  scale: calc(1 / var(--z, 1));
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sido-bubble b {
+  color: var(--pin, #ff2d95);
+  font-size: 14px;
+}
+
+.sido-bubble.is-dim {
+  opacity: 0.25;
+}
