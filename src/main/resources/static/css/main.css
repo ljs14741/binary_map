@@ -1274,14 +1274,33 @@ body.is-map-expanded .bw-global-header {
   white-space: nowrap;
 }
 
-.map-chem-line {
+.map-grade-line {
   margin: 10px 0 4px;
-  color: #c45c2d;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--grade, #c45c2d) 9%, #fff);
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  animation: line-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.map-grade-line b {
+  display: block;
+  color: var(--grade, #c45c2d);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.map-grade-line span {
+  display: block;
+  margin-top: 2px;
+  color: #2a1f1a;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.4;
-  text-align: center;
 }
 
 .map-chem-star {
@@ -1940,10 +1959,6 @@ body.is-sheet-open {
 
 .map-result.is-done .map-chem {
   transition-delay: 0.12s;
-}
-
-.map-result.is-done .map-chem-line {
-  animation: line-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
 .map-dual-card small {
@@ -2634,7 +2649,7 @@ body.is-sheet-open {
   .map-sheet-panel,
   .map-sheet-backdrop,
   .map-dual-card,
-  .map-chem-line,
+  .map-grade-line,
   .map-rank li.is-in,
   .map-rank li.is-fresh,
   .map-rank li.is-rank-1.is-in em,
@@ -3296,7 +3311,9 @@ html[data-theme="dark"] :is(.map-host-sign, .map-stage-host-sign, .map-chem-pair
 html[data-theme="dark"] :is(.map-stage-head span, .map-stage-caption, .map-zoom-hint, .map-stat span, .map-animal,
   .map-rank-meta, .map-rank-place, .map-score-cell small, .map-sheet-close, .map-join-sub, .map-hero-compat,
   .map-chem-key, .map-rank em) { color: var(--soft); }
-html[data-theme="dark"] :is(.map-chem-line, .map-chem-star, .map-rank-line, .map-chem-fit, .map-mbti-result p) { color: var(--warm); }
+html[data-theme="dark"] .map-grade-line { background: color-mix(in srgb, var(--grade, #c45c2d) 16%, var(--card, #1f1915)); }
+html[data-theme="dark"] .map-grade-line span { color: var(--ink); }
+html[data-theme="dark"] :is(.map-chem-star, .map-rank-line, .map-chem-fit, .map-mbti-result p) { color: var(--warm); }
 html[data-theme="dark"] :is(.map-danger, .map-sheet-remove, .map-gb-list button) { color: #fb923c; }
 html[data-theme="dark"] :is(.map-birth-typed::placeholder, .map-select-btn.is-placeholder, .map-fold-row, .map-field small) { color: #8f796b; }
 html[data-theme="dark"] .map-score.is-wait { color: #6b574b; }

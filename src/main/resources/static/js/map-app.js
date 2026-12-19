@@ -646,7 +646,7 @@
   }
 
   function chemistryHtml(data) {
-    if (!data || !(data.guestAnimal || data.guestStarSign || data.chemistryLine)) {
+    if (!data || !(data.guestAnimal || data.guestStarSign)) {
       return "";
     }
     const animalPair = data.hostAnimal && data.guestAnimal
@@ -661,8 +661,22 @@
       <div class="map-chem">
         ${chemRow("띠", animalPair, data.animalFitLabel, "map-chem-animals")}
         ${chemRow("별자리", starPair, data.starFitLabel, "map-stars")}
-        ${data.chemistryLine ? `<p class="map-chem-line">${escapeHtml(data.chemistryLine)}</p>` : ""}
       </div>`;
+  }
+
+  /** 이름궁합 등급 멘트. 점수 카드 바로 밑에 등급 이름과 같이 둬서 띠 풀이가 아니라 등급 얘기로 읽히게 */
+  function gradeLineHtml(data) {
+    if (!data || !data.chemistryLine) {
+      return "";
+    }
+    const reverseWins = Number(data.reverseScore) > Number(data.score);
+    const label = String((reverseWins ? data.reverseLabel : data.label) || "").split(" ")[0];
+    const color = (reverseWins ? data.reverseColor : data.color) || "#c45c2d";
+    return `
+      <p class="map-grade-line" style="--grade:${escapeHtml(color)}">
+        ${label ? `<b>${escapeHtml(label)}</b>` : ""}
+        <span>${escapeHtml(data.chemistryLine)}</span>
+      </p>`;
   }
 
   function mbtiHtml(data) {
@@ -1544,11 +1558,14 @@
     const dual = [...card.querySelectorAll(".map-dual-card")];
     const status = card.querySelector(".map-result-status")?.textContent || "이름궁합";
     const chemAnimals = card.querySelector(".map-chem-animals")?.textContent || "";
-    const chemLine = card.querySelector(".map-chem-line")?.textContent || "";
+    const gradeName = card.querySelector(".map-grade-line b")?.textContent?.trim() || "";
+    const gradeLine = card.querySelector(".map-grade-line span")?.textContent?.trim() || "";
+    const gradeColor = cssColorToRgb(card.querySelector(".map-grade-line")?.style.getPropertyValue("--grade") || "#c45c2d");
     const stars = card.querySelector(".map-stars")?.textContent || "";
     const starLine = card.querySelector(".map-chem-star")?.textContent || "";
-    const extra = (chemAnimals || chemLine || stars || starLine) ? 120 * scale : 0;
-    const height = (dual.length ? 220 : 140) * scale + extra;
+    const extra = (chemAnimals || stars || starLine) ? 100 * scale : 0;
+    const gradeH = gradeLine ? (gradeName ? 46 : 28) * scale : 0;
+    const height = (dual.length ? 220 : 140) * scale + gradeH + extra;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -1582,7 +1599,19 @@
       ctx.fillText(fitText(ctx, label, boxW - 16 * scale), x + boxW / 2, y + 88 * scale);
     });
     let extraY = (dual.length ? 188 : 108) * scale;
-    if (chemAnimals || chemLine || stars || starLine) {
+    if (gradeLine) {
+      if (gradeName) {
+        ctx.fillStyle = gradeColor;
+        ctx.font = `800 ${12 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
+        ctx.fillText(gradeName, width / 2, extraY);
+        extraY += 18 * scale;
+      }
+      ctx.fillStyle = "#2a1f1a";
+      ctx.font = `800 ${14 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
+      ctx.fillText(fitText(ctx, gradeLine, width - 32 * scale), width / 2, extraY);
+      extraY += 28 * scale;
+    }
+    if (chemAnimals || stars || starLine) {
       ctx.fillStyle = "#2a1f1a";
       ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
       if (chemAnimals) {
@@ -1594,12 +1623,6 @@
         ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
         ctx.fillText(fitText(ctx, chemRowText(card.querySelector(".map-stars")), width - 48 * scale), width / 2, extraY);
         extraY += 22 * scale;
-      }
-      if (chemLine) {
-        ctx.fillStyle = "#c45c2d";
-        ctx.font = `800 ${13 * scale}px "Pretendard Variable", Pretendard, Apple SD Gothic Neo, sans-serif`;
-        ctx.fillText(fitText(ctx, chemLine, width - 48 * scale), width / 2, extraY);
-        extraY += 20 * scale;
       }
       if (starLine) {
         ctx.fillStyle = "#c45c2d";
@@ -1901,8 +1924,8 @@
             <strong>${escapeHtml(person.name)}</strong>
             <span class="map-rank-tag" style="--tag:${rank.color}">${heart} ${escapeHtml(rank.label)}</span>
           </p>
-          ${personMetaHtml(person)}
           ${comment}
+          ${personMetaHtml(person)}
         </div>
         ${personScoresHtml(person, hostName)}
       </div>`;
@@ -1944,6 +1967,7 @@
     bindMbtiInput,
     formatBirth,
     chemistryHtml,
+    gradeLineHtml,
     mbtiHtml,
     renderAnimals,
     dualScores,

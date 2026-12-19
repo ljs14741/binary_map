@@ -537,6 +537,7 @@
         rankBox.remove();
       }
     }
+    box.querySelector(".map-dual")?.insertAdjacentHTML("afterend", MapApp.gradeLineHtml(data));
     const chem = document.getElementById("reveal-chem");
     if (chem) {
       chem.outerHTML = MapApp.chemistryHtml(data);
