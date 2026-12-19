@@ -334,7 +334,7 @@ public class CoupleMapService {
             return total + "명 중 1위. 지금 " + hostName + "님의 1등 짝꿍이에요.";
         }
         if (myRank == total) {
-            return total + "명 중 " + myRank + "위. 아직 꼴등이에요.";
+            return total + "명 중 " + myRank + "위. 다음 사람한테 희망을 걸어 봐요.";
         }
         return total + "명 중 " + myRank + "위. " + (myRank - 1) + "명만 넘으면 1등이에요.";
     }

@@ -29,7 +29,7 @@ class MbtiCompatibilityServiceTest {
         var result = service.calculate("enfp", "ENFP");
         assertThat(result.score()).isEqualTo(100);
         assertThat(result.label()).isEqualTo("코드일치");
-        assertThat(result.line()).contains("같은 사람");
+        assertThat(result.line()).isEqualTo("네 글자 다 같음. 거울 보는 사이 🪞");
     }
 
     @Test
@@ -56,5 +56,18 @@ class MbtiCompatibilityServiceTest {
     @Test
     void headlineNeedsTwoPeople() {
         assertThat(service.headline("ENFP", List.of())).isNull();
+    }
+
+    @Test
+    void sameAxisLinesDifferForEachLetter() {
+        assertThat(service.calculate("ENFP", "ENFP").axes().get(0)).isEqualTo("둘 다 일단 나가자 파 🎉");
+        assertThat(service.calculate("INFP", "INFP").axes().get(0)).isEqualTo("둘 다 집이 최고 파 🏠");
+        assertThat(service.calculate("ENFP", "ESFP").line()).isEqualTo("'만약에' 질문에 한 명만 진지함 🧟");
+    }
+
+    @Test
+    void headlineUsesRightParticleForN() {
+        assertThat(service.headline(null, List.of("INFP", "ENFJ", "INTP"))).isEqualTo("N만 3명, S는 아직 0명");
+        assertThat(service.headline(null, List.of("ENFP", "ENTJ", "ESFJ", "ENFJ", "ISTJ", "ESFP", "ISTP"))).startsWith("E가 5명, ");
     }
 }

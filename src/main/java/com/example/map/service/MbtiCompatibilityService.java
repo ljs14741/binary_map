@@ -104,13 +104,15 @@ public class MbtiCompatibilityService {
         if (host != null) {
             char hostLetter = letterOf(host, left, right);
             if (hostLetter != left && more >= less + 2) {
-                return "나는 " + hostLetter + "인데 주변은 " + left + "가 " + more + "명";
+                return "나는 " + hostLetter + "인데 주변은 " + Josa.of(String.valueOf(left), "이 ", "가 ") + more + "명";
             }
         }
+        String l = String.valueOf(left);
+        String r = String.valueOf(right);
         if (less == 0) {
-            return left + "가 " + more + "명. " + right + "는 아직 없어요";
+            return l + "만 " + more + "명, " + Josa.of(r, "은 ", "는 ") + "아직 0명";
         }
-        return left + "가 " + more + "명, " + right + "는 " + less + "명";
+        return Josa.of(l, "이 ", "가 ") + more + "명, " + Josa.of(r, "은 ", "는 ") + less + "명";
     }
 
     private static int axisScore(char host, char guest, int same, int different) {
@@ -120,10 +122,18 @@ public class MbtiCompatibilityService {
     private static String axisLine(int axis, char host, char guest) {
         boolean same = host == guest;
         return switch (axis) {
-            case 0 -> same ? "에너지 쓰는 타이밍이 같아요" : "한 명이 끌고, 한 명이 충전해요";
-            case 1 -> same ? "세상을 보는 렌즈가 같아요" : "한 명은 디테일, 한 명은 큰 그림";
-            case 2 -> same ? "판단하는 기준이 같아요" : "머리와 마음이 한 팀이 돼요";
-            default -> same ? "일을 쳐내는 리듬이 같아요" : "계획과 즉흥이 섞여요";
+            case 0 -> same
+                    ? (host == 'E' ? "둘 다 일단 나가자 파 🎉" : "둘 다 집이 최고 파 🏠")
+                    : "한 명은 나가자, 한 명은 집 가자 🚪";
+            case 1 -> same
+                    ? (host == 'S' ? "둘 다 현실파, 얘기 빨리 통함 🧱" : "둘 다 상상 토크 끝이 없음 🌌")
+                    : "'만약에' 질문에 한 명만 진지함 🧟";
+            case 2 -> same
+                    ? (host == 'T' ? "둘 다 공감보다 해결책부터 🔧" : "둘 다 공감부터, 같이 울어 줌 🥹")
+                    : "고민 말하면 한 명은 해결, 한 명은 공감 💬";
+            default -> same
+                    ? (host == 'J' ? "약속 장소 5분 만에 확정 📅" : "약속은 늘 당일에 정해짐 🎲")
+                    : "한 명은 계획표, 한 명은 가서 정함 🗺️";
         };
     }
 
@@ -134,7 +144,7 @@ public class MbtiCompatibilityService {
                 return axisLine(axis, host.charAt(axis), guest.charAt(axis));
             }
         }
-        return "네 글자가 같아요. 거의 같은 사람이에요";
+        return "네 글자 다 같음. 거울 보는 사이 🪞";
     }
 
     private String normalizeQuiet(String raw) {
