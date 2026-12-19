@@ -1629,6 +1629,40 @@
     return /Instagram|FBAN|FBAV|KAKAOTALK|Line\/|NAVER\(inapp|; wv\)|DaumApps/i.test(ua);
   }
 
+  /** 앱 안 브라우저를 바깥 브라우저로 여는 길. iOS 인스타·페북처럼 링크로 못 여는 앱은 href 없이 안내만 */
+  function externalOpen(url) {
+    const ua = navigator.userAgent || "";
+    const app = /KAKAOTALK/i.test(ua) ? "카톡"
+      : /Instagram/i.test(ua) ? "인스타"
+        : /FBAN|FBAV/i.test(ua) ? "페이스북"
+          : /NAVER\(inapp/i.test(ua) ? "네이버 앱"
+            : /Line\//i.test(ua) ? "라인" : "이 앱";
+    const ios = /iPhone|iPad|iPod/i.test(ua);
+    if (/KAKAOTALK/i.test(ua)) {
+      return { app, label: ios ? "사파리로 열기" : "크롬으로 열기", href: `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}` };
+    }
+    if (/Line\//i.test(ua)) {
+      return { app, label: "브라우저로 열기", href: url + (url.includes("?") ? "&" : "?") + "openExternalBrowser=1" };
+    }
+    if (/Android/i.test(ua)) {
+      const u = new URL(url);
+      return { app, label: "크롬으로 열기", href: `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(":", "")};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end` };
+    }
+    return { app, label: "", href: "", hint: "오른쪽 위 <b>⋯</b> 를 누르고 <b>외부 브라우저로 열기</b>(Safari로 열기)를 골라요." };
+  }
+
+  function inAppNoticeHtml(options) {
+    const url = `${window.location.origin}${window.location.pathname}${options.story ? "?share=story" : ""}`;
+    const open = externalOpen(url);
+    return `
+      <div class="map-img-sheet-inapp">
+        <p><b>${escapeHtml(open.app)} 안에서는 바로 공유가 안 돼요.</b> 크롬·사파리로 열면 버튼 한 번에 인스타로 보낼 수 있어요.</p>
+        ${open.href
+          ? `<a class="map-img-sheet-open" href="${escapeHtml(open.href)}">${escapeHtml(open.label)}</a>`
+          : `<p class="map-img-sheet-hint">${open.hint}</p>`}
+      </div>`;
+  }
+
   /** 폰만 공유 시트로 보냄. PC 는 공유 시트보다 파일 다운로드가 편함 */
   function touchPhone() {
     const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
@@ -1671,7 +1705,7 @@
         ];
   }
 
-  /** 탭 한 번에 공유 시트를 못 띄웠을 때: 이미지를 보여 주고, 되면 "공유하기" 를 한 번 더 누르게 함 */
+  /** 탭 한 번에 공유 시트를 못 띄웠을 때: 이미지를 보여 주고, 되면 "공유하기" 를 한 번 더 누르게 함. 앱 안 브라우저면 바깥 브라우저로 여는 길을 위에 둠 */
   function showImageSheet(blob, options = {}) {
     document.querySelector(".map-img-sheet")?.remove();
     const url = URL.createObjectURL(blob);
@@ -1685,6 +1719,7 @@
       <div class="map-img-sheet-panel" role="dialog" aria-modal="true">
         <div class="map-sheet-handle"></div>
         <p class="map-img-sheet-title">${escapeHtml(options.title || "스토리에 올리기")}</p>
+        ${!sharable && inAppBrowser() ? inAppNoticeHtml(options) : ""}
         <img src="${url}" alt="공유 이미지">
         ${sharable ? `<button type="button" class="map-img-sheet-share">${options.story ? "인스타로 공유하기" : "공유하기"}</button>` : ""}
         <ol class="map-img-sheet-steps">${steps.map((step) => `<li>${step}</li>`).join("")}</ol>
@@ -1704,6 +1739,9 @@
     sheet.querySelector(".map-img-sheet-copy").addEventListener("click", async () => {
       const ok = await copyQuiet(options.url);
       showToast(ok ? "링크를 복사했어요." : options.url || "복사를 못 했어요.");
+    });
+    sheet.querySelector(".map-img-sheet-open")?.addEventListener("click", () => {
+      track("open_external", { place: options.place || "unknown" });
     });
     sheet.querySelector(".map-img-sheet-share")?.addEventListener("click", () => {
       openShareSheet({ blob, file }, options, true).then((done) => {

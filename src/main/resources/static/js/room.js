@@ -9,6 +9,8 @@
   const loginState = MapApp.takeQuery("login");
   // 메인에서 막 만들고 넘어왔으면 1 (main.js 만들기 성공)
   const justCreated = MapApp.takeQuery("new") === "1";
+  // 앱 안 브라우저에서 "크롬으로 열기" 로 넘어왔으면 story. 스토리 버튼으로 바로 데려감
+  const askStory = MapApp.takeQuery("share") === "story";
 
   boot();
 
@@ -29,6 +31,18 @@
     bind();
     await render(view);
     announceLogin();
+    pointStory();
+  }
+
+  function pointStory() {
+    const button = document.getElementById("story-map");
+    if (!askStory || !button) {
+      return;
+    }
+    button.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+    button.classList.add("is-pointed");
+    MapApp.showToast("여기 '인스타 스토리에 올리기' 를 누르면 바로 인스타로 보낼 수 있어요.", 5000);
+    MapApp.track("story_external_return", { place: view.host ? "host" : "guest" });
   }
 
   /** 카카오에 내 지도가 있는지. 계정당 1개라 이 지도가 아니면 다른 지도가 저장된 것 */

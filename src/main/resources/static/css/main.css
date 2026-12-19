@@ -2551,6 +2551,48 @@ body.is-sheet-open {
   box-shadow: 0 12px 30px rgba(42, 31, 26, 0.18);
 }
 
+.map-img-sheet-inapp {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff1d6;
+  color: #5c3b12;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.map-img-sheet-inapp p {
+  margin: 0;
+}
+
+.map-img-sheet-inapp .map-img-sheet-hint {
+  margin-top: 6px;
+}
+
+.map-img-sheet-open {
+  display: block;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 999px;
+  background: #2a1f1a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.map-story.is-pointed {
+  animation: map-story-point 1s ease-in-out 3;
+}
+
+@keyframes map-story-point {
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 6px rgba(221, 42, 123, 0.25), 0 10px 22px rgba(221, 42, 123, 0.3);
+  }
+}
+
 .map-img-sheet-share {
   display: block;
   width: 100%;
@@ -2852,6 +2894,7 @@ body.is-sheet-open {
 
 @media (prefers-reduced-motion: reduce) {
   .korea-map,
+  .map-story.is-pointed,
   .cluster-pin,
   .host-pin,
   .host-dot,
