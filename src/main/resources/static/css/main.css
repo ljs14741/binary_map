@@ -2096,6 +2096,44 @@ body.is-sheet-open {
   font-weight: 800;
 }
 
+.map-conflict-open {
+  margin-top: 2px;
+}
+
+.map-text-btn {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.map-owner-hint {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.map-owner-hint[hidden] {
+  display: none;
+}
+
+.map-owner-hint a {
+  color: var(--coral-deep);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* 방장 첫 화면: 지도 완성 + 친구 초대 */
 .map-done {
   margin: 14px 0 0;
@@ -3462,6 +3500,8 @@ html[data-theme="dark"] :is(.map-done-sub, .map-save-text, .map-save-note, .map-
 html[data-theme="dark"] .map-done-more { color: var(--warm); }
 html[data-theme="dark"] .map-notice { background: var(--surface); }
 html[data-theme="dark"] .map-load a { color: var(--soft); }
+html[data-theme="dark"] :is(.map-text-btn, .map-owner-hint) { color: var(--soft); }
+html[data-theme="dark"] .map-owner-hint a { color: var(--warm); }
 html[data-theme="dark"] .map-conquest-bar { background: #3a2c24; }
 html[data-theme="dark"] .map-img-sheet-panel { background: var(--card); }
 html[data-theme="dark"] .map-sheet-handle { background: #4a3a30; }

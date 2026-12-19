@@ -80,6 +80,12 @@ public class CoupleMapApiController {
         return Map.of("claimed", claimed);
     }
 
+    /** 계정에 이미 다른 지도가 있을 때 이 지도로 바꿔 저장 (계정당 1개 유지) */
+    @PostMapping("/{id}/account")
+    public MapView moveAccount(@PathVariable String id, HttpServletRequest request, Authentication authentication) {
+        return coupleMapService.moveAccountTo(KakaoAuth.userId(authentication), id, HostTokenSupport.read(request, id));
+    }
+
     @GetMapping("/{id}")
     public MapView view(@PathVariable String id, HttpServletRequest request, Authentication authentication) {
         return coupleMapService.view(id, HostTokenSupport.read(request, id), KakaoAuth.userId(authentication));

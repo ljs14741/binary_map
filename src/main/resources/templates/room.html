@@ -141,6 +141,14 @@
         </a>
         <p class="map-save-note">닉네임만 받아요. 친구들한텐 안 보여요.</p>
       </div>
+      <!--/* 계정당 지도 1개라 다른 지도가 이미 저장된 계정은 여기서 고름. 예전엔 "로그인해서 저장하세요" 가 계속 떴음 */-->
+      <div id="host-conflict-box" hidden>
+        <h3 class="map-save-title">🔒 이 카카오엔 이미 저장된 지도가 있어요</h3>
+        <p class="map-save-text" id="host-conflict-text">카카오 계정 하나에 지도 1개만 저장돼요.</p>
+        <a class="map-cta-secondary map-conflict-open" id="host-conflict-open" href="/">그 지도 열기</a>
+        <button type="button" class="map-text-btn" id="host-swap">대신 이 지도를 카카오에 저장</button>
+        <p class="map-save-note">카카오 계정 하나에 지도 1개만 저장돼요. 바꾸면 원래 지도는 지워지지 않고, 그 지도를 만든 폰에서만 관리돼요.</p>
+      </div>
     </div>
     <button type="button" class="map-copy map-edit-toggle" id="host-edit-toggle" hidden>내 이름·지역·생일 수정</button>
     <div id="host-edit-wrap">
@@ -243,6 +251,11 @@
       <p class="map-next-line">내 지도를 만들어 보내면 친구들이 내 동네에도 핀을 찍어요. 내 지도 1등은 누구일까?</p>
       <a class="map-cta map-next-cta" id="guest-create" href="/#create-map">나도 내 지도 만들기</a>
     </div>
+    <!--/* 인앱 브라우저·기록 삭제로 방장 표시를 잃은 사람이 되찾는 길 */-->
+    <p class="map-owner-hint" id="guest-owner-hint" hidden>
+      내 지도인데 친구 화면으로 보이나요? 카카오에 저장해 뒀다면
+      <a id="guest-owner-login" th:href="|/login/kakao?next=/m/${mapView.id()}|">카카오로 불러오기</a>
+    </p>
   </section>
 
 </main>

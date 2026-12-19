@@ -227,6 +227,35 @@ public class CoupleMapService {
         return claimed;
     }
 
+    /**
+     * 이 지도를 내 카카오 계정의 지도로 바꿈. 계정당 지도 1개라 원래 붙어 있던 지도는 계정에서 뗌.
+     * 뗀 지도는 지워지지 않고, 그 지도를 만든 브라우저(방장 토큰)에서만 관리할 수 있게 됨.
+     * 남의 계정 지도를 가로채지 않게 방장 토큰이 맞아야만 바꿈.
+     */
+    @Transactional
+    public MapView moveAccountTo(String userId, String mapId, String hostToken) {
+        if (userId == null || userId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "카카오 로그인이 필요해요.");
+        }
+        CoupleMap map = getMap(mapId);
+        if (hostToken == null || hostToken.isBlank() || !hostToken.equals(map.getHostToken())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "이 지도를 만든 브라우저에서만 바꿀 수 있어요.");
+        }
+        if (map.getUserId() != null && !map.getUserId().isBlank() && !userId.equals(map.getUserId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "다른 카카오 계정에 저장된 지도예요.");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        for (CoupleMap other : coupleMapRepository.findByUserIdOrderByUpdatedAtDesc(userId)) {
+            if (!other.getId().equals(map.getId())) {
+                other.setUserId(null);
+                other.setUpdatedAt(now);
+            }
+        }
+        map.setUserId(userId);
+        map.setUpdatedAt(now);
+        return toView(map, true);
+    }
+
     @Transactional
     public void deleteMap(String mapId, String hostToken, String userId) {
         CoupleMap map = requireHost(mapId, hostToken, userId);

@@ -36,6 +36,14 @@
     return me.loggedIn ? (me.maps || [])[0] || null : null;
   }
 
+  function isAccountMap() {
+    return me.loggedIn && (me.maps || []).some((item) => item.id === view.id);
+  }
+
+  function otherAccountMap() {
+    return me.loggedIn ? (me.maps || []).find((item) => item.id !== view.id) || null : null;
+  }
+
   /** 로그인에서 돌아온 결과를 바로 알림. 예전엔 같은 첫 화면으로만 돌아와서 됐는지 몰랐음 */
   function announceLogin() {
     if (!loginState) {
@@ -47,7 +55,7 @@
     if (loginState === "loaded") {
       MapApp.showToast(`${view.hostName}님 지도를 불러왔어요.`, 3600);
     } else if (loginState === "ok" && me.loggedIn) {
-      if (view.host && saved && saved.id === view.id) {
+      if (view.host && isAccountMap()) {
         MapApp.showToast(token
           ? `✅ ${nick}에 저장했어요. 이제 어디서든 카카오 로그인만 하면 이 지도가 열려요.`
           : "카카오에 저장된 내 지도를 열었어요. 여기서 친구 초대·수정을 할 수 있어요.", 5200);
@@ -143,6 +151,8 @@
       renderSaveBox();
     }
     document.getElementById("host-done").hidden = !(view.host && justCreated);
+    document.getElementById("guest-owner-hint").hidden = !!view.host || me.loggedIn;
+    document.getElementById("guest-owner-login").href = MapApp.loginUrl(`/m/${view.id}`);
     await MapBoard.paint({
       wrapId: "korea-wrap",
       host: { name: view.hostName, sidoCode: view.hostSidoCode, sigunguCode: view.hostSigunguCode },
@@ -153,17 +163,48 @@
     });
   }
 
-  /** 카카오 저장 칸: 저장됨 / 저장하기 */
+  /** 카카오 저장 칸: 저장됨 / 저장하기 / 이 계정엔 이미 다른 지도 */
   function renderSaveBox() {
     const saved = document.getElementById("account-saved");
     const loginBox = document.getElementById("host-login-box");
+    const conflictBox = document.getElementById("host-conflict-box");
     const status = document.getElementById("account-status");
+    const other = otherAccountMap();
+    const conflict = !view.claimed && !!other;
     saved.hidden = !view.claimed;
-    loginBox.hidden = !!view.claimed;
+    loginBox.hidden = !!view.claimed || conflict;
+    conflictBox.hidden = !conflict;
     if (view.claimed) {
-      status.textContent = me.nickname ? `🔒 카카오에 저장됨 · ${me.nickname}` : "🔒 카카오에 저장됨";
+      status.textContent = me.loggedIn && !isAccountMap()
+        ? "🔒 다른 카카오 계정에 저장된 지도예요"
+        : me.nickname ? `🔒 카카오에 저장됨 · ${me.nickname}` : "🔒 카카오에 저장됨";
+    } else if (conflict) {
+      const who = me.nickname ? `${me.nickname}님 카카오` : "이 카카오";
+      const count = other.total ? ` (${other.total}명 참여)` : "";
+      document.getElementById("host-conflict-text").textContent =
+        `${who}에는 '${other.hostName}님의 짝꿍지도'${count}가 이미 저장돼 있어요. 그 지도를 열거나, 대신 이 지도를 저장할 수 있어요.`;
+      document.getElementById("host-conflict-open").href = `/m/${other.id}`;
     } else {
       document.getElementById("host-login").href = MapApp.loginUrl(`/m/${view.id}`);
+    }
+  }
+
+  /** 계정당 1개를 지키면서 저장할 지도를 이 지도로 바꿈. 원래 지도는 지우지 않고 계정에서만 뗌 */
+  async function swapAccountMap() {
+    const other = otherAccountMap();
+    const name = other ? `${other.hostName}님의 짝꿍지도` : "원래 지도";
+    const pins = other && other.total ? `\n그 지도엔 친구 ${other.total}명의 핀이 있어요.` : "";
+    if (!window.confirm(`'${name}' 대신 이 지도를 카카오에 저장할까요?\n원래 지도는 지워지지 않지만 카카오에서 빠져서, 그 지도를 만든 폰에서만 관리할 수 있어요.${pins}`)) {
+      return;
+    }
+    try {
+      const next = await MapApp.api(`/api/maps/${view.id}/account`, { method: "POST", token });
+      me = await MapApp.api("/api/me");
+      await render(next, { quiet: true });
+      MapApp.track("account_swap", { pins: other ? other.total : 0 });
+      MapApp.showToast("✅ 이 지도를 카카오에 저장했어요.", 4200);
+    } catch (err) {
+      MapApp.showToast(err.message);
     }
   }
 
@@ -365,6 +406,10 @@
     document.getElementById("host-login")?.addEventListener("click", () => {
       MapApp.track("login_click", { place: "host_save" });
     });
+    document.getElementById("guest-owner-login")?.addEventListener("click", () => {
+      MapApp.track("login_click", { place: "guest_owner" });
+    });
+    document.getElementById("host-swap")?.addEventListener("click", swapAccountMap);
     document.getElementById("room-copy")?.addEventListener("click", () => {
       MapApp.track("share_click", { method: "copy", place: "host_copy" });
       MapApp.copyLink(view.shareUrl);
