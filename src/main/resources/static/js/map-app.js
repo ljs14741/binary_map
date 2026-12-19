@@ -1362,50 +1362,6 @@
     });
   }
 
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve();
-        return;
-      }
-      const el = document.createElement("script");
-      el.src = src;
-      el.onload = () => resolve();
-      el.onerror = () => reject(new Error("script"));
-      document.head.appendChild(el);
-    });
-  }
-
-  /** 스토리 카드 구석에 넣는 QR. 라이브러리를 못 받으면 조용히 건너뜀 */
-  async function drawQr(ctx, text, x, y, size) {
-    try {
-      await loadScript("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js");
-      if (typeof window.qrcode !== "function") {
-        return false;
-      }
-      const qr = window.qrcode(0, "M");
-      qr.addData(text);
-      qr.make();
-      const n = qr.getModuleCount();
-      const quiet = Math.round(size * 0.06);
-      const cell = (size - quiet * 2) / n;
-      roundRect(ctx, x, y, size, size, Math.round(size * 0.08));
-      ctx.fillStyle = "#fff";
-      ctx.fill();
-      ctx.fillStyle = "#2a1f1a";
-      for (let r = 0; r < n; r += 1) {
-        for (let c = 0; c < n; c += 1) {
-          if (qr.isDark(r, c)) {
-            ctx.fillRect(x + quiet + c * cell, y + quiet + r * cell, Math.ceil(cell), Math.ceil(cell));
-          }
-        }
-      }
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
   /** 인스타 스토리용 1080x1920 카드. 위아래 250px은 스토리 UI가 가리니 비워 둔다 */
   async function drawStoryCard(stage, options = {}) {
     if (window.MapBoard && typeof MapBoard.collapseMap === "function") {
@@ -1513,7 +1469,7 @@
 
     // 지도: 핀 좌표가 800x759 기준 %라서 그 비율로 그리고, 아래 1등·CTA 자리를 빼고 남는 높이에 맞춘다
     const bottomLimit = 1670;
-    const ctaH = 190;
+    const ctaH = 170;
     const throneH = 84;
     const ratio = 759 / 800;
     const availH = bottomLimit - ctaH - 24 - throneH - 24 - y - 16;
@@ -1569,19 +1525,22 @@
       y += 84 + 24;
     }
 
-    // 맨 아래: 부르는 말 + 주소 + QR
-    const qrSize = 150;
+    // 맨 아래: 부르는 말 + 주소. 스토리는 보는 폰으로 바로 누르니 QR 대신 링크 스티커로 안내
     const ctaY = Math.min(y, bottomLimit - ctaH);
     ctx.fillStyle = "#2a1f1a";
-    ctx.font = font(800, 42);
-    ctx.fillText(fitText(ctx, cta, inner - qrSize - 30), pad, ctaY + 20);
+    ctx.font = font(800, 46);
+    ctx.fillText(fitText(ctx, cta, inner), pad, ctaY + 14);
+    const site = "🔗 map.binaryworld.kr";
+    ctx.font = font(800, 36);
+    const pillW = Math.min(inner, ctx.measureText(site).width + 56);
+    roundRect(ctx, pad, ctaY + 84, pillW, 68, 34);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
     ctx.fillStyle = "#c45c2d";
-    ctx.font = font(800, 32);
-    ctx.fillText("map.binaryworld.kr", pad, ctaY + 84);
+    ctx.fillText(site, pad + 28, ctaY + 100);
     ctx.fillStyle = "#8a6d52";
-    ctx.font = font(700, 24);
-    ctx.fillText("링크 스티커 누르거나 QR 찍으면 바로 들어와요", pad, ctaY + 134);
-    await drawQr(ctx, shareUrl, W - pad - qrSize, ctaY + 10, qrSize);
+    ctx.font = font(700, 26);
+    ctx.fillText(fitText(ctx, "링크 스티커 누르면 바로 들어와요", inner - pillW - 24), pad + pillW + 24, ctaY + 106);
     return blobFromCanvas(canvas);
   }
 
@@ -1731,7 +1690,7 @@
     if (!document.fonts || !document.fonts.load) {
       return;
     }
-    const sample = `${element.textContent || ""} 짝꿍지도 전국 정복도 명 참여 위 스토리 링크 QR 0123456789%`;
+    const sample = `${element.textContent || ""} 짝꿍지도 전국 정복도 명 참여 위 스토리 링크 스티커 누르면 바로 들어와요 0123456789%`;
     try {
       await Promise.race([
         Promise.all([700, 800].map((weight) => document.fonts.load(`${weight} 16px "Pretendard Variable"`, sample))),
