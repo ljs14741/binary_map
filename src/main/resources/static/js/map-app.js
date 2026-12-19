@@ -38,6 +38,27 @@
     return value;
   }
 
+  const DRAFT_KEY = "coupleMapDraft";
+
+  /** 카카오 로그인 다녀오는 동안 만들기 폼에 적던 값. 탭을 닫으면 사라지게 sessionStorage */
+  function saveDraft(data) {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    } catch (error) {
+      // 저장 못 해도 로그인은 진행
+    }
+  }
+
+  function takeDraft() {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      sessionStorage.removeItem(DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
   function wait(ms) {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
   }
@@ -1966,6 +1987,8 @@
     track,
     showToast,
     takeQuery,
+    saveDraft,
+    takeDraft,
     wait,
     listMaps,
     saveMap,

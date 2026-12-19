@@ -2062,6 +2062,40 @@ body.is-sheet-open {
   line-height: 1.5;
 }
 
+/* 만들기 카드: 예전에 카카오에 저장한 사람만 쓰는 작은 불러오기 링크 */
+.map-load {
+  margin: -4px 0 14px;
+  font-size: 13px;
+}
+
+.map-load a {
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.map-load[hidden],
+.map-notice[hidden] {
+  display: none;
+}
+
+.map-notice {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff4ea;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.map-notice b {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 800;
+}
+
 /* 방장 첫 화면: 지도 완성 + 친구 초대 */
 .map-done {
   margin: 14px 0 0;
@@ -3426,6 +3460,8 @@ html[data-theme="dark"] :is(.map-save-box, .map-kakao-save) { background: var(--
 html[data-theme="dark"] .map-kakao-save { color: var(--ink); }
 html[data-theme="dark"] :is(.map-done-sub, .map-save-text, .map-save-note, .map-kakao-save small) { color: var(--soft); }
 html[data-theme="dark"] .map-done-more { color: var(--warm); }
+html[data-theme="dark"] .map-notice { background: var(--surface); }
+html[data-theme="dark"] .map-load a { color: var(--soft); }
 html[data-theme="dark"] .map-conquest-bar { background: #3a2c24; }
 html[data-theme="dark"] .map-img-sheet-panel { background: var(--card); }
 html[data-theme="dark"] .map-sheet-handle { background: #4a3a30; }

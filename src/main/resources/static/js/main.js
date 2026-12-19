@@ -21,9 +21,10 @@
       window.location.replace(`/m/${me.maps[0].id}?login=loaded`);
       return;
     }
-    // 2. 이름 칸이 비어 있으면 카카오 닉네임으로
+    // 2. 로그인 가기 전에 적던 값을 되살리고, 이름 칸이 아직 비어 있으면 카카오 닉네임으로
+    const restored = restoreDraft();
     fillNickname(me);
-    announceLogin(me);
+    announceLogin(me, restored);
     if (window.location.hash === "#create-map" || loginState) {
       openCreate();
     }
@@ -153,6 +154,62 @@
     MapApp.renderAnimals(sampleAnimalCounts(friends));
   }
 
+  /** 만들기 폼에 이름·생일·MBTI·지역을 채움 (친구 지도에서 넘어온 값, 로그인 전에 적던 값) */
+  function fillCreateForm(data) {
+    const createName = document.getElementById("create-name");
+    if (createName && data.name) {
+      createName.value = data.name;
+    }
+    const birth = document.getElementById("create-birth");
+    if (birth && data.birthDate) {
+      birth.value = data.birthDate;
+      MapApp.bindBirthInput(birth);
+    }
+    const mbti = document.getElementById("create-mbti");
+    if (mbti && data.mbti !== undefined) {
+      mbti.value = data.mbti || "";
+      MapApp.bindMbtiInput(mbti);
+    }
+    if (data.sigunguCode) {
+      MapApp.bindRegionSelects(
+        document.getElementById("create-sido"),
+        document.getElementById("create-sigungu"),
+        data.sigunguCode
+      );
+    }
+  }
+
+  function readCreateForm() {
+    return {
+      name: document.getElementById("create-name")?.value.trim() || "",
+      birthDate: document.getElementById("create-birth")?.value || "",
+      mbti: document.getElementById("create-mbti")?.value || "",
+      sigunguCode: document.getElementById("create-sigungu")?.value || ""
+    };
+  }
+
+  /** 로그인 갔다 오면 페이지가 새로 열려 폼이 비므로, 가기 전에 적던 값을 되살림 (한 번 쓰고 지움) */
+  function restoreDraft() {
+    const draft = MapApp.takeDraft();
+    const card = document.getElementById("create-map");
+    if (!draft || !card || card.hidden) {
+      return false;
+    }
+    fillCreateForm(draft);
+    return true;
+  }
+
+  /** 불러오러 로그인했는데 계정에 지도가 없을 때. 왜 없는지와 지금 할 일을 같이 */
+  function showNoMapNotice(me) {
+    const notice = document.getElementById("create-notice");
+    if (!notice) {
+      return;
+    }
+    notice.hidden = false;
+    notice.innerHTML = `<b>${MapApp.escapeHtml(me.nickname || "이")}님 카카오엔 아직 저장된 지도가 없어요.</b>
+      예전 폰에서 '카카오에 저장'을 안 눌렀다면 불러올 수 없어요. 새로 만들면 이번엔 바로 저장돼요.`;
+  }
+
   /** 친구 지도에서 넘어온 사람은 적었던 정보를 그대로 채우고, 문구도 그 사람 기준으로 바꾼다 */
   function applyPrefill() {
     const prefill = MapApp.takePrefill();
@@ -160,24 +217,7 @@
     if (!prefill || !createName || !prefill.name) {
       return false;
     }
-    createName.value = prefill.name;
-    const birth = document.getElementById("create-birth");
-    if (birth && prefill.birthDate) {
-      birth.value = prefill.birthDate;
-      MapApp.bindBirthInput(birth);
-    }
-    const mbti = document.getElementById("create-mbti");
-    if (mbti) {
-      mbti.value = prefill.mbti || "";
-      MapApp.bindMbtiInput(mbti);
-    }
-    if (prefill.sigunguCode) {
-      MapApp.bindRegionSelects(
-        document.getElementById("create-sido"),
-        document.getElementById("create-sigungu"),
-        prefill.sigunguCode
-      );
-    }
+    fillCreateForm(prefill);
     const lead = document.getElementById("create-lead");
     if (lead && prefill.fromHost) {
       lead.textContent = prefill.myRank > 0
@@ -215,6 +255,13 @@
     MapApp.bindMbtiInput(document.getElementById("host-mbti"));
     MapApp.bindMbtiInput(document.getElementById("guest-mbti"));
     MapApp.bindMbtiInput(document.getElementById("create-mbti"));
+    document.getElementById("create-login")?.addEventListener("click", () => {
+      const draft = readCreateForm();
+      if (draft.name || draft.birthDate || draft.mbti || draft.sigunguCode) {
+        MapApp.saveDraft(draft);
+      }
+      MapApp.track("login_click", { place: "home_load" });
+    });
     const createForm = document.getElementById("create-form");
     if (!createForm) {
       return;
@@ -281,7 +328,7 @@
     title.textContent = "내 짝꿍지도 열기";
     lead.textContent = me.loggedIn
       ? "아래 버튼을 누르면 내 지도로 들어가요. 친구 초대도 거기서 해요."
-      : "이 폰에만 저장된 지도예요. 카카오 로그인하면 다른 기기에서도 열 수 있어요.";
+      : "이 폰에만 저장된 지도예요. 지도에 들어가 '카카오에 저장'을 누르면 다른 폰에서도 열 수 있어요.";
     list.innerHTML = maps.map((item) => `
       <li>
         <a class="map-mine-link" href="/m/${item.id}">
@@ -376,15 +423,16 @@
   }
 
   /** 로그인에서 돌아온 결과를 바로 알림. 조용히 같은 화면으로 돌아오면 됐는지 모름 */
-  function announceLogin(me) {
+  function announceLogin(me, restored) {
     if (!loginState) {
       return;
     }
     MapApp.track("login_return", { state: loginState, place: "home" });
     if (loginState === "ok" && me.loggedIn) {
       MapApp.showToast("카카오 로그인 완료 · 저장된 지도는 아직 없어요", 4200);
+      showNoMapNotice(me);
     } else if (loginState === "cancel") {
-      MapApp.showToast("로그인을 취소했어요.", 3200);
+      MapApp.showToast(restored ? "로그인을 취소했어요. 적던 내용은 그대로예요." : "로그인을 취소했어요.", 3200);
     } else if (loginState === "fail" || loginState === "ok") {
       MapApp.showToast("카카오 로그인이 안 됐어요. 잠시 뒤 다시 눌러 주세요.", 4200);
     }
