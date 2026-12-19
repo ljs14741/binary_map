@@ -63,6 +63,18 @@ class BirthFlavorServiceTest {
         assertThat(service.animalExplain(tiger, rabbit)).contains("띠예요");
         assertThat(service.starExplain(tiger, rabbit)).contains("별자리예요");
         assertThat(service.animalExplain(tiger, tiger)).isEqualTo("둘 다 호랑이띠라 잘 맞아요");
+        var dragon = service.profile(LocalDate.of(2000, 6, 1));
+        var rooster = service.profile(LocalDate.of(2005, 6, 1));
+        assertThat(service.animalExplain(dragon, rooster)).isEqualTo("용이랑 닭은 잘 맞는 띠예요");
+        assertThat(service.animalExplain(rooster, tiger)).startsWith("닭이랑 호랑이는 ");
+    }
+
+    @Test
+    void josaFollowsLastSyllable() {
+        assertThat(Josa.of("민준", "이랑", "랑")).isEqualTo("민준이랑");
+        assertThat(Josa.of("지아", "이랑", "랑")).isEqualTo("지아랑");
+        assertThat(Josa.of("N", "이", "가")).isEqualTo("N이");
+        assertThat(Josa.of("F", "이", "가")).isEqualTo("F가");
     }
 
     private String one(String name, LocalDate hostBirth, LocalDate guestBirth, RelationLabel label) {

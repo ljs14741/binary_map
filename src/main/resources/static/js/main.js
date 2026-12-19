@@ -82,7 +82,7 @@
     document.getElementById("save-result").addEventListener("click", () => {
       MapApp.captureShare(document.getElementById("share-card"), {
         filename: `${data.hostName}_${data.guestName}_이름궁합.png`,
-        text: `${data.hostName}랑 ${data.guestName} 이름궁합`,
+        text: `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName} 이름궁합`,
         place: "home_compat"
       });
     });

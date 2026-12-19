@@ -128,6 +128,24 @@
 
   const sigungus = loadSigungus();
 
+  /** 마지막 글자 받침 여부. 영문·숫자는 읽는 소리로(L·M·N·R, 0·1·3·6·7·8 은 받침). 서버 Josa 와 같은 규칙 */
+  function hasBatchim(word) {
+    const last = String(word || "").trim().slice(-1);
+    if (!last) {
+      return false;
+    }
+    const code = last.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      return (code - 0xac00) % 28 > 0;
+    }
+    return /[lmnr013678]/i.test(last);
+  }
+
+  /** 이름 뒤 조사. josa("민준", "이랑", "랑") → "민준이랑" */
+  function josa(word, withBatchim, without) {
+    return `${word}${hasBatchim(word) ? withBatchim : without}`;
+  }
+
   function escapeHtml(value) {
     return String(value)
       .replaceAll("&", "&amp;")
@@ -1952,6 +1970,7 @@
     sortPeople,
     rankRowHtml,
     sheetRowHtml,
+    josa,
     escapeHtml
   };
 })();

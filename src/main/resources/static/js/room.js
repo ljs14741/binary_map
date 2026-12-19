@@ -541,14 +541,14 @@
     if (chem) {
       chem.outerHTML = MapApp.chemistryHtml(data);
     }
-    document.getElementById("reveal-status").textContent = `${data.hostName}랑 ${data.guestName}`;
+    document.getElementById("reveal-status").textContent = `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName}`;
     box.classList.add("is-done");
     showNext(data);
     document.getElementById("save-result").addEventListener("click", () => {
       MapApp.captureShare(document.getElementById("share-card"), {
         url: view.shareUrl,
         filename: `${data.hostName}_${data.guestName}_이름궁합.png`,
-        text: `${data.hostName}랑 ${data.guestName} 이름궁합`,
+        text: `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName} 이름궁합`,
         place: "room_result"
       });
     });

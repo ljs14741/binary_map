@@ -212,9 +212,9 @@ public class BirthFlavorService {
         String right = guest.animalName();
         return switch (animal) {
             case SAME -> "둘 다 " + left + "띠라 잘 맞아요";
-            case SAMHAP, YUKHAP -> left + "랑 " + right + "는 잘 맞는 띠예요";
-            case NEUTRAL -> left + "랑 " + right + "는 그냥 그런 띠예요";
-            case CLASH -> left + "랑 " + right + "는 잘 안 맞는 띠예요";
+            case SAMHAP, YUKHAP -> Josa.of(left, "이랑 ", "랑 ") + Josa.of(right, "은 ", "는 ") + "잘 맞는 띠예요";
+            case NEUTRAL -> Josa.of(left, "이랑 ", "랑 ") + Josa.of(right, "은 ", "는 ") + "그냥 그런 띠예요";
+            case CLASH -> Josa.of(left, "이랑 ", "랑 ") + Josa.of(right, "은 ", "는 ") + "잘 안 맞는 띠예요";
         };
     }
 
@@ -230,9 +230,9 @@ public class BirthFlavorService {
         String right = guest.starSign();
         return switch (star) {
             case SAME -> "둘 다 " + left + "자리라 잘 맞아요";
-            case HARMONY -> left + "랑 " + right + "는 잘 맞는 별자리예요";
-            case NEUTRAL -> left + "랑 " + right + "는 그냥 그런 별자리예요";
-            case CLASH -> left + "랑 " + right + "는 잘 안 맞는 별자리예요";
+            case HARMONY -> Josa.of(left, "이랑 ", "랑 ") + Josa.of(right, "은 ", "는 ") + "잘 맞는 별자리예요";
+            case NEUTRAL -> Josa.of(left, "이랑 ", "랑 ") + Josa.of(right, "은 ", "는 ") + "그냥 그런 별자리예요";
+            case CLASH -> Josa.of(left, "이랑 ", "랑 ") + Josa.of(right, "은 ", "는 ") + "잘 안 맞는 별자리예요";
         };
     }
 
