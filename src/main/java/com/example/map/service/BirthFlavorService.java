@@ -5,6 +5,12 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class BirthFlavorService {
@@ -158,22 +164,40 @@ public class BirthFlavorService {
         return StarFit.NEUTRAL;
     }
 
-    public String rankComment(
-            BirthProfile host,
-            BirthProfile guest,
-            String guestName,
-            LocalDate hostBirth,
-            LocalDate guestBirth,
-            RelationLabel label
-    ) {
-        if (label == null) {
-            return null;
+    /**
+     * 한 지도 친구들의 멘트를 targets 순서대로 고름.
+     * 같은 등급에서 이미 나온 줄이면 풀의 다음 줄로 밀어서 겹치지 않게 하고, 풀을 다 쓰면 그때부터 반복.
+     * 앞사람 멘트는 뒤에 누가 들어와도 안 바뀌니 들어온 순서로 넘겨야 함.
+     */
+    public List<String> rankComments(LocalDate hostBirth, List<CommentTarget> targets) {
+        Map<RelationLabel, Set<Integer>> used = new EnumMap<>(RelationLabel.class);
+        List<String> comments = new ArrayList<>(targets.size());
+        for (CommentTarget target : targets) {
+            if (target.label() == null) {
+                comments.add(null);
+                continue;
+            }
+            String[] pool = FlavorCopy.lines(target.label());
+            Set<Integer> taken = used.computeIfAbsent(target.label(), key -> new HashSet<>());
+            if (taken.size() >= pool.length) {
+                taken.clear();
+            }
+            int index = FlavorCopy.startIndex(seedOf(target, hostBirth), pool.length);
+            while (taken.contains(index)) {
+                index = (index + 1) % pool.length;
+            }
+            taken.add(index);
+            comments.add(pool[index]);
         }
-        String seed = String.join("|",
-                nullToEmpty(guestName),
+        return comments;
+    }
+
+    /** 같은 사람은 늘 같은 출발 줄: 친구 이름|주인 생일|친구 생일 */
+    private String seedOf(CommentTarget target, LocalDate hostBirth) {
+        return String.join("|",
+                nullToEmpty(target.name()),
                 hostBirth == null ? "" : hostBirth.toString(),
-                guestBirth == null ? "" : guestBirth.toString());
-        return FlavorCopy.pick(label, seed);
+                target.birthDate() == null ? "" : target.birthDate().toString());
     }
 
     public String animalExplain(BirthProfile host, BirthProfile guest) {
@@ -250,5 +274,8 @@ public class BirthFlavorService {
             }
             return starEmoji + " " + starSign;
         }
+    }
+
+    public record CommentTarget(String name, LocalDate birthDate, RelationLabel label) {
     }
 }

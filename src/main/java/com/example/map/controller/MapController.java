@@ -135,7 +135,19 @@ public class MapController {
                 friend("수아", "강원 춘천시", "42", "42110", 35, 22, RelationLabel.AWKWARD_MATE, RelationLabel.DANGER_MATE, LocalDate.of(1991, 2, 19), "ENFP"),
                 friend("태민", "울산 남구", "31", "31140", 18, 7, RelationLabel.DANGER_MATE, RelationLabel.DANGER_MATE, LocalDate.of(1995, 6, 22), "ESTP")
         );
-        return friends.stream()
+        List<String> comments = birthFlavorService.rankComments(
+                SAMPLE_HOST_BIRTH,
+                friends.stream()
+                        .map(friend -> new BirthFlavorService.CommentTarget(
+                                friend.name(),
+                                LocalDate.parse(friend.birthDate()),
+                                RelationLabel.shown(friend.score(), friend.reverseScore())))
+                        .toList());
+        List<SampleFriend> withComments = new ArrayList<>();
+        for (int index = 0; index < friends.size(); index++) {
+            withComments.add(friends.get(index).withComment(comments.get(index)));
+        }
+        return withComments.stream()
                 .sorted(this::compareRank)
                 .toList();
     }
@@ -152,7 +164,6 @@ public class MapController {
             LocalDate birth,
             String mbti
     ) {
-        var host = birthFlavorService.profile(SAMPLE_HOST_BIRTH);
         var guest = birthFlavorService.profile(birth);
         var mbtiFit = mbtiCompatibilityService.calculate("ENFP", mbti);
         return new SampleFriend(
@@ -171,14 +182,7 @@ public class MapController {
                 guest.starSign(),
                 guest.starEmoji(),
                 birth.toString(),
-                birthFlavorService.rankComment(
-                        host,
-                        guest,
-                        name,
-                        SAMPLE_HOST_BIRTH,
-                        birth,
-                        RelationLabel.shown(score, reverseScore)
-                ),
+                null,
                 mbti,
                 mbtiFit == null ? null : mbtiFit.score(),
                 mbtiFit == null ? null : mbtiFit.label(),

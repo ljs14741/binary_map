@@ -154,9 +154,4 @@ final class FlavorCopy {
         h ^= (h >>> 15);
         return Math.floorMod(h, size);
     }
-
-    static String pick(RelationLabel label, String seed) {
-        String[] pool = lines(label);
-        return pool[startIndex(seed, pool.length)];
-    }
 }

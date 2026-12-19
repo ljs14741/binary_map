@@ -22,4 +22,9 @@ public record SampleFriend(
         String mbtiLabel,
         String mbtiColor
 ) {
+    public SampleFriend withComment(String next) {
+        return new SampleFriend(name, sido, sidoCode, sigunguCode, score, label, color,
+                reverseScore, reverseLabel, reverseColor, animal, animalEmoji, starSign, starEmoji,
+                birthDate, next, mbti, mbtiScore, mbtiLabel, mbtiColor);
+    }
 }

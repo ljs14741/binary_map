@@ -3,6 +3,12 @@ package com.example.map.service;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -59,39 +65,68 @@ class BirthFlavorServiceTest {
         assertThat(service.animalExplain(tiger, tiger)).isEqualTo("둘 다 호랑이띠라 잘 맞아요");
     }
 
+    private String one(String name, LocalDate hostBirth, LocalDate guestBirth, RelationLabel label) {
+        return service.rankComments(hostBirth, List.of(new BirthFlavorService.CommentTarget(name, guestBirth, label))).get(0);
+    }
+
+    private List<BirthFlavorService.CommentTarget> targets(RelationLabel label, int count) {
+        List<BirthFlavorService.CommentTarget> list = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            list.add(new BirthFlavorService.CommentTarget("친구" + i, LocalDate.of(1995, 1, 1).plusDays(i), label));
+        }
+        return list;
+    }
+
     @Test
     void punchLineStaysStableForSamePair() {
-        var host = service.profile(LocalDate.of(1998, 6, 15));
-        var guest = service.profile(LocalDate.of(1999, 10, 23));
         LocalDate hostBirth = LocalDate.of(1998, 6, 15);
         LocalDate guestBirth = LocalDate.of(1999, 10, 23);
-        String first = service.rankComment(host, guest, "민지", hostBirth, guestBirth, RelationLabel.TRUE_MATE);
-        String again = service.rankComment(host, guest, "민지", hostBirth, guestBirth, RelationLabel.TRUE_MATE);
+        String first = one("민지", hostBirth, guestBirth, RelationLabel.TRUE_MATE);
+        String again = one("민지", hostBirth, guestBirth, RelationLabel.TRUE_MATE);
         assertThat(first).isEqualTo(again);
         assertThat(FlavorCopy.TRUE).contains(first);
     }
 
     @Test
+    void sameLabelFriendsInOneMapNeverRepeatUntilPoolRunsOut() {
+        LocalDate hostBirth = LocalDate.of(1998, 6, 15);
+        for (RelationLabel label : RelationLabel.values()) {
+            int size = FlavorCopy.lines(label).length;
+            List<String> lines = service.rankComments(hostBirth, targets(label, size));
+            assertThat(new HashSet<>(lines)).as(label.name()).hasSize(size);
+            List<String> more = service.rankComments(hostBirth, targets(label, size + 3));
+            assertThat(new HashSet<>(more)).hasSize(size);
+        }
+    }
+
+    @Test
+    void laterFriendDoesNotChangeEarlierComments() {
+        LocalDate hostBirth = LocalDate.of(1998, 6, 15);
+        List<String> before = service.rankComments(hostBirth, targets(RelationLabel.BIZ_MATE, 6));
+        List<String> after = service.rankComments(hostBirth, targets(RelationLabel.BIZ_MATE, 7));
+        assertThat(after.subList(0, 6)).isEqualTo(before);
+        assertThat(service.rankComments(hostBirth, targets(RelationLabel.BIZ_MATE, 6))).isEqualTo(before);
+    }
+
+    @Test
     void punchLinesVaryAcrossNamesInSameBucket() {
-        var host = service.profile(LocalDate.of(1998, 6, 15));
         LocalDate hostBirth = LocalDate.of(1998, 6, 15);
         LocalDate guestBirth = LocalDate.of(1999, 10, 23);
-        var guest = service.profile(guestBirth);
         String[] names = {
                 "민지", "하은", "예린", "서준", "도윤", "나연",
                 "지아", "시우", "현우", "지민", "수아", "태민",
                 "가은", "준호", "수빈", "하준", "서연", "지호",
                 "유진", "민준", "채원", "건우", "소율", "시현"
         };
-        var lines = java.util.Arrays.stream(names)
-                .map(name -> service.rankComment(host, guest, name, hostBirth, guestBirth, RelationLabel.BIZ_MATE))
-                .collect(java.util.stream.Collectors.toSet());
+        var lines = Arrays.stream(names)
+                .map(name -> one(name, hostBirth, guestBirth, RelationLabel.BIZ_MATE))
+                .collect(Collectors.toSet());
         assertThat(lines).hasSizeGreaterThan(8);
     }
 
     @Test
     void eachLabelHasItsOwnPool() {
-        java.util.Set<String> seen = new java.util.HashSet<>();
+        Set<String> seen = new HashSet<>();
         for (RelationLabel label : RelationLabel.values()) {
             String[] pool = FlavorCopy.lines(label);
             assertThat(pool.length).as(label.name()).isBetween(20, 25);
@@ -102,18 +137,17 @@ class BirthFlavorServiceTest {
                 assertThat(line.substring(0, lastSpace).length()).as(line).isLessThanOrEqualTo(25);
             }
         }
-        assertThat(java.util.Arrays.stream(FlavorCopy.AWKWARD).noneMatch(line -> line.contains("부랄"))).isTrue();
-        assertThat(java.util.Arrays.stream(FlavorCopy.DANGER).noneMatch(line -> line.contains("부랄"))).isTrue();
+        assertThat(Arrays.stream(FlavorCopy.AWKWARD).noneMatch(line -> line.contains("부랄"))).isTrue();
+        assertThat(Arrays.stream(FlavorCopy.DANGER).noneMatch(line -> line.contains("부랄"))).isTrue();
         assertThat(FlavorCopy.BURAL).contains("사고 치면 말리기 전에 카메라부터 켬 🎥");
         assertThat(FlavorCopy.DANGER).contains("이러다 제일 친해질 수도 있음 🔁");
     }
 
     @Test
     void commentFollowsLabelNotChemistry() {
-        var twin = service.profile(LocalDate.of(1998, 6, 15));
         LocalDate birth = LocalDate.of(1998, 6, 15);
-        String awkward = service.rankComment(twin, twin, "현우", birth, birth, RelationLabel.AWKWARD_MATE);
-        String danger = service.rankComment(twin, twin, "현우", birth, birth, RelationLabel.DANGER_MATE);
+        String awkward = one("현우", birth, birth, RelationLabel.AWKWARD_MATE);
+        String danger = one("현우", birth, birth, RelationLabel.DANGER_MATE);
         assertThat(FlavorCopy.AWKWARD).contains(awkward);
         assertThat(FlavorCopy.DANGER).contains(danger);
         assertThat(FlavorCopy.BURAL).doesNotContain(awkward, danger);

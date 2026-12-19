@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -290,14 +291,7 @@ public class CoupleMapService {
                 reverse.label().titledName(),
                 reverse.label().mapColor(),
                 mapView,
-                birthFlavorService.rankComment(
-                        hostProfile,
-                        guestProfile,
-                        person.getPersonName(),
-                        map.getHostBirthDate(),
-                        person.getBirthDate(),
-                        RelationLabel.shown(forward.score(), reverse.score())
-                ),
+                commentOf(mapView.people(), person.getId()),
                 fit == null ? null : fit.simpleLabel(),
                 starFit == null ? null : starFit.displayName(),
                 birthFlavorService.animalExplain(hostProfile, guestProfile),
@@ -429,8 +423,9 @@ public class CoupleMapService {
         List<CoupleMapPerson> rows = coupleMapPersonRepository.findByMap_IdOrderByScoreDescCreatedAtAsc(map.getId());
         Sigungu sigungu = regionCatalog.fromCode(map.getHostSigunguCode());
         var hostProfile = birthFlavorService.profile(map.getHostBirthDate());
+        Map<Long, String> comments = commentsOf(map, rows);
         List<MapPersonView> people = rows.stream()
-                .map(person -> toPerson(person, map, hostProfile))
+                .map(person -> toPerson(person, map, comments.get(person.getId())))
                 .sorted(this::compareRank)
                 .toList();
         return new MapView(
@@ -480,11 +475,38 @@ public class CoupleMapService {
         );
     }
 
-    private MapPersonView toPerson(
-            CoupleMapPerson person,
-            CoupleMap map,
-            BirthFlavorService.BirthProfile hostProfile
-    ) {
+    /** 들어온 순서로 멘트를 골라야 새 친구가 와도 앞사람 멘트가 안 바뀜 */
+    private Map<Long, String> commentsOf(CoupleMap map, List<CoupleMapPerson> rows) {
+        List<CoupleMapPerson> joined = rows.stream()
+                .sorted(Comparator.comparing(
+                                CoupleMapPerson::getCreatedAt,
+                                Comparator.nullsLast(Comparator.<LocalDateTime>naturalOrder()))
+                        .thenComparing(CoupleMapPerson::getId))
+                .toList();
+        List<String> lines = birthFlavorService.rankComments(
+                map.getHostBirthDate(),
+                joined.stream()
+                        .map(person -> new BirthFlavorService.CommentTarget(
+                                person.getPersonName(),
+                                person.getBirthDate(),
+                                RelationLabel.shown(person.getScore(), person.getReverseScore())))
+                        .toList());
+        Map<Long, String> comments = new HashMap<>();
+        for (int index = 0; index < joined.size(); index++) {
+            comments.put(joined.get(index).getId(), lines.get(index));
+        }
+        return comments;
+    }
+
+    private String commentOf(List<MapPersonView> people, Long personId) {
+        return people.stream()
+                .filter(item -> item.id().equals(personId))
+                .map(MapPersonView::comment)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private MapPersonView toPerson(CoupleMapPerson person, CoupleMap map, String comment) {
         RelationLabel label = RelationLabel.fromScore(person.getScore());
         RelationLabel reverse = RelationLabel.fromScore(person.getReverseScore());
         Sigungu sigungu = regionCatalog.fromCode(person.getSigunguCode());
@@ -507,14 +529,7 @@ public class CoupleMapService {
                 profile == null ? null : profile.starSign(),
                 profile == null ? null : profile.starEmoji(),
                 person.getBirthDate() == null ? null : person.getBirthDate().toString(),
-                birthFlavorService.rankComment(
-                        hostProfile,
-                        profile,
-                        person.getPersonName(),
-                        map.getHostBirthDate(),
-                        person.getBirthDate(),
-                        RelationLabel.shown(person.getScore(), person.getReverseScore())
-                ),
+                comment,
                 person.getCreatedAt(),
                 person.getMbti(),
                 mbti == null ? null : mbti.score(),
