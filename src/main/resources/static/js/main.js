@@ -5,13 +5,26 @@
   const resultBox = document.getElementById("compat-result");
   const sampleNode = document.getElementById("sample-friends-json");
   const sampleFriends = sampleNode ? JSON.parse(sampleNode.textContent || "[]") : [];
+  // 카카오 로그인에서 돌아왔으면 ok | cancel | fail (KakaoLoginSuccessHandler·FailureHandler 가 붙임)
+  const loginState = MapApp.takeQuery("login");
+
+  let createLabel = "내 짝꿍지도 만들기";
 
   MapBoard.bindUi();
   paintSample();
   paintSampleFold();
   bindCreate();
-  renderMyMaps().then(() => {
-    if (window.location.hash === "#create-map") {
+  renderMyMaps().then((me) => {
+    // 1. 다른 폰에서 저장한 지도를 불러오러 로그인한 사람은 그 지도로 바로 보냄
+    if (loginState === "ok" && me.loggedIn && (me.maps || []).length) {
+      MapApp.track("login_return", { state: "loaded" });
+      window.location.replace(`/m/${me.maps[0].id}?login=loaded`);
+      return;
+    }
+    // 2. 이름 칸이 비어 있으면 카카오 닉네임으로
+    fillNickname(me);
+    announceLogin(me);
+    if (window.location.hash === "#create-map" || loginState) {
       openCreate();
     }
   });
@@ -236,7 +249,7 @@
         error.hidden = false;
         error.textContent = err.message;
         button.disabled = false;
-        button.textContent = "내 짝꿍지도 만들기";
+        button.textContent = createLabel;
         MapApp.track("map_create_fail", { reason: err.message });
       }
     });
@@ -248,7 +261,7 @@
     const lead = document.getElementById("my-maps-lead");
     const title = document.getElementById("my-maps-title");
     if (!box || !list) {
-      return;
+      return { loggedIn: false, maps: [] };
     }
     let me = { loggedIn: false, maps: [] };
     let local = [];
@@ -262,7 +275,7 @@
     applyCreateGate(me, maps);
     if (!maps.length) {
       box.hidden = true;
-      return;
+      return me;
     }
     box.hidden = false;
     title.textContent = "내 짝꿍지도 열기";
@@ -280,6 +293,7 @@
         </a>
       </li>
     `).join("");
+    return me;
   }
 
   /** 계정에 붙은 지도와 이 폰에만 있는 지도를 합친다. 같은 id는 계정 쪽을 남긴다. */
@@ -340,7 +354,39 @@
     fillAccount(document.getElementById("account-bar"), me);
     fillAccount(document.getElementById("account-bar-maps"), me);
     if (lead) {
-      lead.textContent = "로그인 없이 바로 만들어요. 만든 뒤에 카카오 로그인하면 휴대폰을 바꿔도 다시 열 수 있어요.";
+      lead.textContent = me.loggedIn
+        ? `지금 만들면 카카오(${me.nickname || "내 계정"})에 바로 저장돼요.`
+        : "이름·생일·사는 곳만 적으면 바로 내 지도가 생겨요. 로그인은 필요 없어요.";
+    }
+    createLabel = me.loggedIn ? "만들고 카카오에 저장" : "내 짝꿍지도 만들기";
+    const submit = document.getElementById("create-submit");
+    if (submit) {
+      submit.textContent = createLabel;
+    }
+  }
+
+  /** 카카오 닉네임을 이름 칸에 미리 채움. 이미 적은 값이 있으면 안 건드림 */
+  function fillNickname(me) {
+    const name = document.getElementById("create-name");
+    const nickname = String(me.nickname || "").trim();
+    if (!me.loggedIn || !name || name.value || nickname.length < 2 || nickname === "카카오") {
+      return;
+    }
+    name.value = nickname.slice(0, 8);
+  }
+
+  /** 로그인에서 돌아온 결과를 바로 알림. 조용히 같은 화면으로 돌아오면 됐는지 모름 */
+  function announceLogin(me) {
+    if (!loginState) {
+      return;
+    }
+    MapApp.track("login_return", { state: loginState, place: "home" });
+    if (loginState === "ok" && me.loggedIn) {
+      MapApp.showToast("카카오 로그인 완료 · 저장된 지도는 아직 없어요", 4200);
+    } else if (loginState === "cancel") {
+      MapApp.showToast("로그인을 취소했어요.", 3200);
+    } else if (loginState === "fail" || loginState === "ok") {
+      MapApp.showToast("카카오 로그인이 안 됐어요. 잠시 뒤 다시 눌러 주세요.", 4200);
     }
   }
 

@@ -5,6 +5,8 @@
   let me = { loggedIn: false, nickname: "" };
   // 이미 핀을 찍은 사람이 "내 지도 만들기" 를 누르면 만들기 폼에 미리 채울 값
   let joinedPrefill = null;
+  // 카카오 로그인에서 돌아왔으면 ok | cancel | fail, 메인에서 불러왔으면 loaded
+  const loginState = MapApp.takeQuery("login");
 
   boot();
 
@@ -23,7 +25,41 @@
     }
     MapBoard.bindUi();
     bind();
-    render(view);
+    await render(view);
+    announceLogin();
+  }
+
+  /** 카카오에 내 지도가 있는지. 계정당 1개라 이 지도가 아니면 다른 지도가 저장된 것 */
+  function accountMap() {
+    return me.loggedIn ? (me.maps || [])[0] || null : null;
+  }
+
+  /** 로그인에서 돌아온 결과를 바로 알림. 예전엔 같은 첫 화면으로만 돌아와서 됐는지 몰랐음 */
+  function announceLogin() {
+    if (!loginState) {
+      return;
+    }
+    MapApp.track("login_return", { state: loginState, place: view.host ? "host" : "guest" });
+    const saved = accountMap();
+    const nick = me.nickname ? `카카오(${me.nickname})` : "카카오";
+    if (loginState === "loaded") {
+      MapApp.showToast(`${view.hostName}님 지도를 불러왔어요.`, 3600);
+    } else if (loginState === "ok" && me.loggedIn) {
+      if (view.host && saved && saved.id === view.id) {
+        MapApp.showToast(token
+          ? `✅ ${nick}에 저장했어요. 이제 어디서든 카카오 로그인만 하면 이 지도가 열려요.`
+          : "카카오에 저장된 내 지도를 열었어요. 여기서 친구 초대·수정을 할 수 있어요.", 5200);
+      } else if (view.host && saved) {
+        MapApp.showToast("이 카카오엔 이미 다른 지도가 저장돼 있어요. 아래에서 골라 주세요.", 5200);
+        document.getElementById("host-save")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      } else {
+        MapApp.showToast("이 카카오 계정엔 이 지도가 저장돼 있지 않아요.", 4200);
+      }
+    } else if (loginState === "cancel") {
+      MapApp.showToast(view.host ? "저장을 취소했어요. 지도는 그대로 있어요." : "로그인을 취소했어요.", 3600);
+    } else {
+      MapApp.showToast("카카오 로그인이 안 됐어요. 잠시 뒤 다시 눌러 주세요.", 4200);
+    }
   }
 
   async function render(next, paintOptions = {}) {
@@ -107,8 +143,8 @@
         loginBox.hidden = true;
         status.hidden = false;
         status.textContent = me.nickname
-          ? `카카오 계정에 저장됨 · ${me.nickname}`
-          : "카카오 계정에 저장됨";
+          ? `🔒 카카오에 저장됨 · ${me.nickname}`
+          : "🔒 카카오에 저장됨";
         keep.textContent = "카톡으로 보내면 친구는 닉네임, 사는 곳, 생일을 적어요. 목록에는 띠랑 별자리만 보여요.";
       } else {
         loginBox.hidden = false;

@@ -13,17 +13,29 @@
     }
   }
 
-  function showToast(message) {
+  function showToast(message, ms) {
     let toast = document.querySelector(".map-toast");
     if (!toast) {
       toast = document.createElement("div");
       toast.className = "map-toast";
+      toast.setAttribute("role", "status");
       document.body.appendChild(toast);
     }
     toast.textContent = message;
     toast.classList.add("is-on");
     window.clearTimeout(showToast.timer);
-    showToast.timer = window.setTimeout(() => toast.classList.remove("is-on"), 2600);
+    showToast.timer = window.setTimeout(() => toast.classList.remove("is-on"), ms || 2600);
+  }
+
+  /** 주소의 한 번 쓰는 표시(login=ok, new=1)를 읽고 지움. 새로고침·공유 때 다시 안 뜨게 */
+  function takeQuery(name) {
+    const url = new URL(window.location.href);
+    const value = url.searchParams.get(name) || "";
+    if (value) {
+      url.searchParams.delete(name);
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+    return value;
   }
 
   function wait(ms) {
@@ -1953,6 +1965,7 @@
   window.MapApp = {
     track,
     showToast,
+    takeQuery,
     wait,
     listMaps,
     saveMap,
