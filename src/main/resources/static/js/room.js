@@ -7,6 +7,8 @@
   let joinedPrefill = null;
   // 카카오 로그인에서 돌아왔으면 ok | cancel | fail, 메인에서 불러왔으면 loaded
   const loginState = MapApp.takeQuery("login");
+  // 메인에서 막 만들고 넘어왔으면 1 (main.js 만들기 성공)
+  const justCreated = MapApp.takeQuery("new") === "1";
 
   boot();
 
@@ -136,23 +138,11 @@
         document.getElementById("edit-sigungu"),
         view.hostSigunguCode
       );
-      const loginBox = document.getElementById("host-login-box");
-      const status = document.getElementById("account-status");
-      const keep = document.getElementById("host-keep-lead");
-      if (view.claimed) {
-        loginBox.hidden = true;
-        status.hidden = false;
-        status.textContent = me.nickname
-          ? `🔒 카카오에 저장됨 · ${me.nickname}`
-          : "🔒 카카오에 저장됨";
-        keep.textContent = "카톡으로 보내면 친구는 닉네임, 사는 곳, 생일을 적어요. 목록에는 띠랑 별자리만 보여요.";
-      } else {
-        loginBox.hidden = false;
-        status.hidden = true;
-        document.getElementById("host-login").href = MapApp.loginUrl(`/m/${view.id}`);
-        keep.textContent = "카톡으로 보내면 친구는 닉네임, 사는 곳, 생일을 적어요. 목록에는 띠랑 별자리만 보여요.";
-      }
+      document.getElementById("host-keep-lead").textContent =
+        "카톡으로 보내면 친구는 닉네임, 사는 곳, 생일을 적어요. 목록에는 띠랑 별자리만 보여요.";
+      renderSaveBox();
     }
+    document.getElementById("host-done").hidden = !(view.host && justCreated);
     await MapBoard.paint({
       wrapId: "korea-wrap",
       host: { name: view.hostName, sidoCode: view.hostSidoCode, sigunguCode: view.hostSigunguCode },
@@ -161,6 +151,20 @@
       quiet: !!paintOptions.quiet,
       freshName: paintOptions.freshName || ""
     });
+  }
+
+  /** 카카오 저장 칸: 저장됨 / 저장하기 */
+  function renderSaveBox() {
+    const saved = document.getElementById("account-saved");
+    const loginBox = document.getElementById("host-login-box");
+    const status = document.getElementById("account-status");
+    saved.hidden = !view.claimed;
+    loginBox.hidden = !!view.claimed;
+    if (view.claimed) {
+      status.textContent = me.nickname ? `🔒 카카오에 저장됨 · ${me.nickname}` : "🔒 카카오에 저장됨";
+    } else {
+      document.getElementById("host-login").href = MapApp.loginUrl(`/m/${view.id}`);
+    }
   }
 
   function fillJoinCard(people) {
@@ -353,21 +357,19 @@
         place: "host_story"
       });
     });
+    document.getElementById("host-done-share")?.addEventListener("click", () => shareInvite("host_done"));
+    document.getElementById("host-done-more")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      document.getElementById("host-tools")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+    document.getElementById("host-login")?.addEventListener("click", () => {
+      MapApp.track("login_click", { place: "host_save" });
+    });
     document.getElementById("room-copy")?.addEventListener("click", () => {
       MapApp.track("share_click", { method: "copy", place: "host_copy" });
       MapApp.copyLink(view.shareUrl);
     });
-    document.getElementById("room-share").addEventListener("click", () => {
-      const copy = MapApp.inviteCopy(view);
-      MapApp.shareKakao({
-        title: copy.title,
-        description: copy.description,
-        button: copy.button,
-        url: view.shareUrl,
-        imageUrl: view.ogImageUrl,
-        place: "room_invite"
-      });
-    });
+    document.getElementById("room-share").addEventListener("click", () => shareInvite("room_invite"));
     document.getElementById("join-full-create")?.addEventListener("click", () => {
       MapApp.track("guest_create_click", { total: view.total, place: "room_full" });
     });
@@ -414,6 +416,18 @@
         text: `${view.hostName}님의 짝꿍지도`,
         place: "room_map"
       });
+    });
+  }
+
+  function shareInvite(place) {
+    const copy = MapApp.inviteCopy(view);
+    MapApp.shareKakao({
+      title: copy.title,
+      description: copy.description,
+      button: copy.button,
+      url: view.shareUrl,
+      imageUrl: view.ogImageUrl,
+      place
     });
   }
 

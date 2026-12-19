@@ -56,6 +56,16 @@
       </div>
       <p class="map-conquest-text" id="room-conquest-text" th:text="${mapView.conquestText()}">전국 정복도 0% · 0/17개 시도</p>
     </div>
+    <!--/* 막 만든 방장(?new=1)에게만. 만든 직후 첫 화면에 다음 할 일(친구 초대)을 둠 */-->
+    <div class="map-done" id="host-done" hidden>
+      <p class="map-done-title">🎉 지도 완성! 이제 친구 불러요</p>
+      <p class="map-done-sub">링크 받은 친구가 사는 곳을 적으면 이 지도에 핀이 꽂혀요.</p>
+      <button type="button" class="map-share map-done-share" id="host-done-share">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2C6.7 3.2 2.4 6.6 2.4 10.8c0 2.7 1.8 5.1 4.5 6.5l-.9 3.4c-.1.3.3.6.5.4l3.8-2.5c.6.1 1.1.1 1.7.1 5.3 0 9.6-3.4 9.6-7.6S17.3 3.2 12 3.2z"/></svg>
+        카톡으로 친구 초대
+      </button>
+      <a class="map-done-more" id="host-done-more" href="#host-tools">인스타 스토리·링크 복사는 아래에</a>
+    </div>
   </section>
 
   <section class="map-sample map-sample-room" id="room-map">
@@ -104,7 +114,6 @@
     <h2>친구 초대</h2>
     <p class="map-sample-lead" id="host-keep-lead">스토리에 올리면 보는 친구마다 들어와서 핀을 찍어요. 친구는 닉네임, 사는 곳, 생일만 적고, 목록에는 띠랑 별자리만 보여요.</p>
     <p class="map-nudge" id="invite-nudge">아직 아무도 없어요. 링크를 보내면 친구 사는 곳에 첫 핀이 찍혀요.</p>
-    <p id="account-status" class="map-account" hidden></p>
     <div class="map-invite-row">
       <button type="button" class="map-story" id="host-story">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c2.7 0 3 0 4.1.1 2.7.1 4.4 1.7 4.5 4.5.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.7 4.4-4.5 4.5-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4.4-1.7-4.5-4.5C2.2 15 2.2 14.7 2.2 12s0-3 .1-4.1C2.4 5.2 4 3.6 6.8 3.5 7.9 3.4 8.3 3.4 11 3.4h1zm0 1.8c-2.6 0-2.9 0-4 .1-1.8.1-2.8 1-2.9 2.9-.1 1-.1 1.3-.1 4s0 3 .1 4c.1 1.8 1 2.8 2.9 2.9 1 .1 1.3.1 4 .1s3 0 4-.1c1.8-.1 2.8-1 2.9-2.9.1-1 .1-1.3.1-4s0-3-.1-4c-.1-1.8-1-2.8-2.9-2.9-1-.1-1.3-.1-4-.1zm0 3a5 5 0 110 10 5 5 0 010-10zm0 1.8a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4zm5.2-3a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/></svg>
@@ -117,12 +126,21 @@
       <button type="button" class="map-copy" id="room-copy">링크만 복사</button>
     </div>
     <p class="map-invite-hint">스토리 공유를 누르면 링크가 자동으로 복사돼요. 스토리 올릴 때 링크 스티커에 붙여넣으면 끝.</p>
-    <div id="host-login-box" hidden>
-      <p class="map-warn">이 지도는 아직 카카오 계정에 안 붙어 있어요. 휴대폰을 바꾸거나 기록을 지우면 관리 화면을 못 찾을 수 있어요. 지금 로그인해서 저장해 두세요.</p>
-      <a class="map-kakao" id="host-login" th:href="|/login/kakao?next=/m/${mapView.id()}|">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2C6.7 3.2 2.4 6.6 2.4 10.8c0 2.7 1.8 5.1 4.5 6.5l-.9 3.4c-.1.3.3.6.5.4l3.8-2.5c.6.1 1.1.1 1.7.1 5.3 0 9.6-3.4 9.6-7.6S17.3 3.2 12 3.2z"/></svg>
-        카카오로 로그인하고 저장
-      </a>
+    <!--/* 초대와 섞이지 않게 따로 뗀 칸. 로그인을 '계정'이 아니라 '내 지도 저장'으로 부름 */-->
+    <div class="map-save-box" id="host-save">
+      <div id="account-saved" hidden>
+        <p id="account-status" class="map-account"></p>
+        <p class="map-save-note">다른 폰이나 카톡·인스타 안에서 열 땐 짝꿍지도 메인의 <b>다른 폰에서 만든 지도 불러오기</b>를 누르면 돼요.</p>
+      </div>
+      <div id="host-login-box" hidden>
+        <h3 class="map-save-title">🔒 내 지도 저장하기</h3>
+        <p class="map-save-text">지금은 이 브라우저에서만 내 지도로 보여요. 카톡이나 다른 폰에서 열면 친구 화면으로 바뀌어요. 카카오에 저장해 두면 어디서든 다시 열 수 있어요.</p>
+        <a class="map-kakao-save" id="host-login" th:href="|/login/kakao?next=/m/${mapView.id()}|">
+          <span class="map-kakao-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2C6.7 3.2 2.4 6.6 2.4 10.8c0 2.7 1.8 5.1 4.5 6.5l-.9 3.4c-.1.3.3.6.5.4l3.8-2.5c.6.1 1.1.1 1.7.1 5.3 0 9.6-3.4 9.6-7.6S17.3 3.2 12 3.2z"/></svg></span>
+          카카오에 저장 <small>(10초)</small>
+        </a>
+        <p class="map-save-note">닉네임만 받아요. 친구들한텐 안 보여요.</p>
+      </div>
     </div>
     <button type="button" class="map-copy map-edit-toggle" id="host-edit-toggle" hidden>내 이름·지역·생일 수정</button>
     <div id="host-edit-wrap">

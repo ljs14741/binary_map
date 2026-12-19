@@ -244,7 +244,7 @@
         });
         MapApp.track("map_create_success");
         MapApp.clearPrefill();
-        window.location.href = `/m/${created.id}`;
+        window.location.href = `/m/${created.id}?new=1`;
       } catch (err) {
         error.hidden = false;
         error.textContent = err.message;

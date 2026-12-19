@@ -2062,6 +2062,129 @@ body.is-sheet-open {
   line-height: 1.5;
 }
 
+/* 방장 첫 화면: 지도 완성 + 친구 초대 */
+.map-done {
+  margin: 14px 0 0;
+  padding: 16px;
+  border: 1px solid #ffd9c2;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff 0%, #fff6ee 100%);
+  box-shadow: 0 10px 26px rgba(240, 90, 58, 0.1);
+}
+
+.map-done[hidden] {
+  display: none;
+}
+
+.map-done-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.map-done-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.map-done .map-done-share {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+
+.map-done-more {
+  display: block;
+  margin-top: 10px;
+  color: var(--coral-deep);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 카카오 저장 칸: 초대 버튼(노랑)과 헷갈리지 않게 흰 칸·흰 버튼 */
+.map-save-box {
+  margin: 16px 0 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.map-save-box .map-account {
+  margin: 0;
+}
+
+.map-save-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.map-save-text {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.map-save-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.map-save-note b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.map-kakao-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid #e6d6c8;
+  border-radius: 16px;
+  background: #fff;
+  color: #191919;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.map-kakao-save small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.map-kakao-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fee500;
+}
+
+.map-kakao-dot svg {
+  width: 13px;
+  height: 13px;
+  fill: #191919;
+}
+
 @media (max-width: 360px) {
   .map-dual {
     grid-template-columns: 1fr;
@@ -3298,6 +3421,11 @@ html[data-theme="dark"] .map-next {
 html[data-theme="dark"] .map-my-rank { background: #3a3014; }
 html[data-theme="dark"] .map-account { background: #0f2e25; color: #6ee7b7; }
 html[data-theme="dark"] .map-account a { color: #6ee7b7; }
+html[data-theme="dark"] .map-done { background: linear-gradient(180deg, #2d221c 0%, #261c17 100%); border-color: #5a3a2c; box-shadow: none; }
+html[data-theme="dark"] :is(.map-save-box, .map-kakao-save) { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .map-kakao-save { color: var(--ink); }
+html[data-theme="dark"] :is(.map-done-sub, .map-save-text, .map-save-note, .map-kakao-save small) { color: var(--soft); }
+html[data-theme="dark"] .map-done-more { color: var(--warm); }
 html[data-theme="dark"] .map-conquest-bar { background: #3a2c24; }
 html[data-theme="dark"] .map-img-sheet-panel { background: var(--card); }
 html[data-theme="dark"] .map-sheet-handle { background: #4a3a30; }
