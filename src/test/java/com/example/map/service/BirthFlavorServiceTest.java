@@ -68,7 +68,7 @@ class BirthFlavorServiceTest {
         String first = service.rankComment(host, guest, "민지", hostBirth, guestBirth, RelationLabel.TRUE_MATE);
         String again = service.rankComment(host, guest, "민지", hostBirth, guestBirth, RelationLabel.TRUE_MATE);
         assertThat(first).isEqualTo(again);
-        assertThat(FlavorCopy.GOOD).contains(first);
+        assertThat(FlavorCopy.TRUE).contains(first);
     }
 
     @Test
@@ -90,31 +90,33 @@ class BirthFlavorServiceTest {
     }
 
     @Test
-    void sameBirthSameSignGoesToGoodBucket() {
-        var twin = service.profile(LocalDate.of(1998, 6, 15));
-        assertThat(service.chemistryBucket(twin, twin)).isEqualTo(FlavorCopy.Bucket.GOOD);
-        assertThat(FlavorCopy.GOOD).contains("새벽에 '야' 한 글자 보내도 바로 답 옴 💬");
-        assertThat(FlavorCopy.OK).contains("낮에 아메리카노 한 잔 때리며 수다 떨기 좋은 사이 ☕");
-        assertThat(FlavorCopy.BAD).contains("둘만 남으면 3초 만에 정적 흐르는 사이 ⚡");
-        assertThat(FlavorCopy.GOOD.length).isGreaterThanOrEqualTo(30);
-        assertThat(FlavorCopy.OK.length).isGreaterThanOrEqualTo(30);
-        assertThat(FlavorCopy.BAD.length).isGreaterThanOrEqualTo(30);
-        assertThat(java.util.Arrays.stream(FlavorCopy.BAD).noneMatch(line -> line.contains("부랄"))).isTrue();
-        assertThat(FlavorCopy.ofLabel(RelationLabel.BURAL_MATE)).isEqualTo(FlavorCopy.Bucket.GOOD);
-        assertThat(FlavorCopy.ofLabel(RelationLabel.TRUE_MATE)).isEqualTo(FlavorCopy.Bucket.GOOD);
-        assertThat(FlavorCopy.ofLabel(RelationLabel.BIZ_MATE)).isEqualTo(FlavorCopy.Bucket.OK);
-        assertThat(FlavorCopy.ofLabel(RelationLabel.AWKWARD_MATE)).isEqualTo(FlavorCopy.Bucket.BAD);
-        assertThat(FlavorCopy.ofLabel(RelationLabel.DANGER_MATE)).isEqualTo(FlavorCopy.Bucket.BAD);
+    void eachLabelHasItsOwnPool() {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (RelationLabel label : RelationLabel.values()) {
+            String[] pool = FlavorCopy.lines(label);
+            assertThat(pool.length).as(label.name()).isBetween(20, 25);
+            for (String line : pool) {
+                assertThat(seen.add(line)).as("다른 등급과 겹침: " + line).isTrue();
+                assertThat(line).doesNotEndWith("사이");
+                int lastSpace = line.lastIndexOf(' ');
+                assertThat(line.substring(0, lastSpace).length()).as(line).isLessThanOrEqualTo(25);
+            }
+        }
+        assertThat(java.util.Arrays.stream(FlavorCopy.AWKWARD).noneMatch(line -> line.contains("부랄"))).isTrue();
+        assertThat(java.util.Arrays.stream(FlavorCopy.DANGER).noneMatch(line -> line.contains("부랄"))).isTrue();
+        assertThat(FlavorCopy.BURAL).contains("사고 치면 말리기 전에 카메라부터 켬 🎥");
+        assertThat(FlavorCopy.DANGER).contains("이러다 제일 친해질 수도 있음 🔁");
     }
 
     @Test
-    void awkwardMateUsesBadCopyEvenWhenChemistryIsGood() {
+    void commentFollowsLabelNotChemistry() {
         var twin = service.profile(LocalDate.of(1998, 6, 15));
         LocalDate birth = LocalDate.of(1998, 6, 15);
-        assertThat(service.chemistryBucket(twin, twin)).isEqualTo(FlavorCopy.Bucket.GOOD);
-        String line = service.rankComment(twin, twin, "현우", birth, birth, RelationLabel.AWKWARD_MATE);
-        assertThat(FlavorCopy.BAD).contains(line);
-        assertThat(FlavorCopy.GOOD).doesNotContain(line);
+        String awkward = service.rankComment(twin, twin, "현우", birth, birth, RelationLabel.AWKWARD_MATE);
+        String danger = service.rankComment(twin, twin, "현우", birth, birth, RelationLabel.DANGER_MATE);
+        assertThat(FlavorCopy.AWKWARD).contains(awkward);
+        assertThat(FlavorCopy.DANGER).contains(danger);
+        assertThat(FlavorCopy.BURAL).doesNotContain(awkward, danger);
     }
 
     @Test

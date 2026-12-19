@@ -158,36 +158,6 @@ public class BirthFlavorService {
         return StarFit.NEUTRAL;
     }
 
-    public String flavorLine(
-            BirthProfile host,
-            BirthProfile guest,
-            String guestName,
-            LocalDate hostBirth,
-            LocalDate guestBirth,
-            RelationLabel label
-    ) {
-        return rankComment(host, guest, guestName, hostBirth, guestBirth, label);
-    }
-
-    FlavorCopy.Bucket chemistryBucket(BirthProfile host, BirthProfile guest) {
-        if (host == null || guest == null) {
-            return null;
-        }
-        AnimalFit animal = fit(host.animal(), guest.animal());
-        StarFit star = starFit(host.starSign(), guest.starSign());
-        if (animal == null || star == null) {
-            return null;
-        }
-        int total = animalScore(animal) + starScore(star);
-        if (total >= 3) {
-            return FlavorCopy.Bucket.GOOD;
-        }
-        if (total == 2) {
-            return FlavorCopy.Bucket.OK;
-        }
-        return FlavorCopy.Bucket.BAD;
-    }
-
     public String rankComment(
             BirthProfile host,
             BirthProfile guest,
@@ -196,15 +166,14 @@ public class BirthFlavorService {
             LocalDate guestBirth,
             RelationLabel label
     ) {
-        FlavorCopy.Bucket bucket = FlavorCopy.ofLabel(label);
-        if (bucket == null) {
+        if (label == null) {
             return null;
         }
         String seed = String.join("|",
                 nullToEmpty(guestName),
                 hostBirth == null ? "" : hostBirth.toString(),
                 guestBirth == null ? "" : guestBirth.toString());
-        return FlavorCopy.pick(bucket, seed);
+        return FlavorCopy.pick(label, seed);
     }
 
     public String animalExplain(BirthProfile host, BirthProfile guest) {
@@ -240,22 +209,6 @@ public class BirthFlavorService {
             case HARMONY -> left + "랑 " + right + "는 잘 맞는 별자리예요";
             case NEUTRAL -> left + "랑 " + right + "는 그냥 그런 별자리예요";
             case CLASH -> left + "랑 " + right + "는 잘 안 맞는 별자리예요";
-        };
-    }
-
-    private int animalScore(AnimalFit animal) {
-        return switch (animal) {
-            case SAME, SAMHAP, YUKHAP -> 2;
-            case NEUTRAL -> 1;
-            case CLASH -> 0;
-        };
-    }
-
-    private int starScore(StarFit star) {
-        return switch (star) {
-            case SAME, HARMONY -> 2;
-            case NEUTRAL -> 1;
-            case CLASH -> 0;
         };
     }
 
