@@ -3378,6 +3378,11 @@ body.is-sheet-open {
   .map-page-home #create-map { grid-row: 2; }
   .map-page-home #my-maps { grid-row: 3; }
 
+  /* PC 는 초대 칸이 바로 아래 보여서 "아래에" 안내가 필요 없음 */
+  .map-done-more {
+    display: none;
+  }
+
   .map-page-room .map-hero-room { grid-row: 1; }
   .map-page-room #host-tools { grid-row: 2; }
   .map-page-room #join-card { grid-row: 3; }
