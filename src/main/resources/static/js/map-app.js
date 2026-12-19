@@ -1105,9 +1105,6 @@
   }
 
   async function drawMapShareCard(stage) {
-    if (window.MapBoard && typeof MapBoard.collapseMap === "function") {
-      MapBoard.collapseMap();
-    }
     const scale = 2;
     const width = Math.ceil((stage.getBoundingClientRect().width || 360) * scale);
     const pad = 24;
@@ -1364,9 +1361,6 @@
 
   /** 인스타 스토리용 1080x1920 카드. 위아래 250px은 스토리 UI가 가리니 비워 둔다 */
   async function drawStoryCard(stage, options = {}) {
-    if (window.MapBoard && typeof MapBoard.collapseMap === "function") {
-      MapBoard.collapseMap();
-    }
     const W = 1080;
     const H = 1920;
     const pad = 70;
@@ -1635,6 +1629,21 @@
     return /Instagram|FBAN|FBAV|KAKAOTALK|Line\/|NAVER\(inapp|; wv\)|DaumApps/i.test(ua);
   }
 
+  /** 폰만 공유 시트로 보냄. PC 는 공유 시트보다 파일 다운로드가 편함 */
+  function touchPhone() {
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    return coarse || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  }
+
+  function canShareFile(file) {
+    try {
+      return !!(file && touchPhone() && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /** await 앞까지는 동기로 돌아서, 클릭 안에서 부르면 writeText 도 클릭과 같은 순간에 불림 */
   async function copyQuiet(text) {
     if (!text) {
       return false;
@@ -1647,23 +1656,37 @@
     }
   }
 
-  /** 공유 시트가 없을 때: 이미지를 화면에 띄우고 길게 눌러 저장하게 안내 */
+  function shareSheetSteps(options, sharable) {
+    if (!options.story) {
+      return sharable
+        ? ["<b>공유하기</b>를 누르고 <b>이미지 저장</b>이나 보낼 앱을 골라요.", "버튼이 안 되면 이미지를 <b>길게 눌러 저장</b>해요."]
+        : ["이미지를 <b>길게 눌러 저장</b>해요."];
+    }
+    return sharable
+      ? ["<b>공유하기</b> → 목록에서 <b>Instagram</b> → <b>스토리</b>를 골라요.", "<b>링크 스티커</b>에 붙여넣기. 링크는 이미 복사해 뒀어요."]
+      : [
+          "이미지를 <b>길게 눌러 저장</b>해요.",
+          "인스타 스토리에서 방금 저장한 이미지를 골라요.",
+          "<b>링크 스티커</b>에 붙여넣기. 링크는 이미 복사해 뒀어요."
+        ];
+  }
+
+  /** 탭 한 번에 공유 시트를 못 띄웠을 때: 이미지를 보여 주고, 되면 "공유하기" 를 한 번 더 누르게 함 */
   function showImageSheet(blob, options = {}) {
     document.querySelector(".map-img-sheet")?.remove();
     const url = URL.createObjectURL(blob);
+    const file = options.file || null;
+    const sharable = canShareFile(file);
     const sheet = document.createElement("div");
     sheet.className = "map-img-sheet";
-    const steps = options.steps || [
-      "이미지를 <b>길게 눌러 저장</b>해요.",
-      "인스타 스토리에서 방금 저장한 이미지를 골라요.",
-      "<b>링크 스티커</b>에 붙여넣기. 링크는 이미 복사해 뒀어요."
-    ];
+    const steps = options.steps || shareSheetSteps(options, sharable);
     sheet.innerHTML = `
       <button type="button" class="map-img-sheet-backdrop" aria-label="닫기"></button>
       <div class="map-img-sheet-panel" role="dialog" aria-modal="true">
         <div class="map-sheet-handle"></div>
         <p class="map-img-sheet-title">${escapeHtml(options.title || "스토리에 올리기")}</p>
         <img src="${url}" alt="공유 이미지">
+        ${sharable ? `<button type="button" class="map-img-sheet-share">${options.story ? "인스타로 공유하기" : "공유하기"}</button>` : ""}
         <ol class="map-img-sheet-steps">${steps.map((step) => `<li>${step}</li>`).join("")}</ol>
         <div class="map-img-sheet-actions">
           <button type="button" class="map-img-sheet-copy">링크 다시 복사</button>
@@ -1681,6 +1704,13 @@
     sheet.querySelector(".map-img-sheet-copy").addEventListener("click", async () => {
       const ok = await copyQuiet(options.url);
       showToast(ok ? "링크를 복사했어요." : options.url || "복사를 못 했어요.");
+    });
+    sheet.querySelector(".map-img-sheet-share")?.addEventListener("click", () => {
+      openShareSheet({ blob, file }, options, true).then((done) => {
+        if (done) {
+          close();
+        }
+      });
     });
     requestAnimationFrame(() => sheet.classList.add("is-open"));
   }
@@ -1701,56 +1731,203 @@
     }
   }
 
-  async function captureShare(element, options = {}) {
+  // 공유 이미지 미리 만들기. navigator.share 는 탭한 그 순간(사용자 활성화)에 불러야 해서
+  // 탭하고 나서 이미지를 그리면(폰트·지도 그림·toBlob 을 await) iOS 사파리 등에서 거절되고 공유 시트가 안 뜸
+  const shareCache = new Map();
+  const STORY_PARTS = ["stage-title", "stage-count", "stage-host-sign", "room-grade-badge", "room-grade-top", "room-conquest-text", "room-conquest-fill", "map-throne"];
+
+  function shareKey(element, options) {
+    return `${element.id || "share"}:${options.story ? "story" : "image"}`;
+  }
+
+  /** 그림에 들어가는 화면이 그대로인지 보는 값. 바뀌었으면 미리 만든 이미지를 버림 */
+  function shareSignature(element, options) {
+    const parts = [element.outerHTML, document.documentElement.dataset.theme || "", options.cta || "", options.url || ""];
+    if (options.story) {
+      STORY_PARTS.forEach((id) => parts.push(document.getElementById(id)?.outerHTML || ""));
+    }
+    return parts.join("\n");
+  }
+
+  function drawShareBlob(element, options) {
+    if (options.story) {
+      return drawStoryCard(element, options);
+    }
+    return element.id === "map-stage" || element.classList.contains("map-stage")
+      ? drawMapShareCard(element)
+      : drawScoreShareCard(element);
+  }
+
+  /** 이미지를 만들어 캐시에 둠. 같은 화면이면 만들어 둔 것을 그대로 돌려줌 */
+  function prepareShare(element, options = {}) {
+    if (!element) {
+      return Promise.resolve(null);
+    }
+    const key = shareKey(element, options);
+    const sig = shareSignature(element, options);
+    const hit = shareCache.get(key);
+    if (hit && hit.sig === sig) {
+      return hit.promise;
+    }
+    const entry = { sig, ready: null };
+    entry.promise = (async () => {
+      await loadCanvasFont(element);
+      const blob = await drawShareBlob(element, options);
+      if (!blob) {
+        return null;
+      }
+      entry.ready = { blob, file: new File([blob], options.filename || "짝꿍지도.png", { type: "image/png" }) };
+      return entry.ready;
+    })().catch((error) => {
+      console.error(error);
+      shareCache.delete(key);
+      return null;
+    });
+    shareCache.set(key, entry);
+    return entry.promise;
+  }
+
+  function readyShare(element, options) {
+    const hit = shareCache.get(shareKey(element, options));
+    return hit && hit.ready && hit.sig === shareSignature(element, options) ? hit.ready : null;
+  }
+
+  function mapExpanded() {
+    return !!document.querySelector(".korea-wrap.is-expanded");
+  }
+
+  /** 버튼이 화면에 보이거나 그림이 바뀌면 쉴 때 다시 만들어 둠. 공유 시트가 있는 폰만, 크게 보기 중엔 안 만듦(그 크기로 그려짐) */
+  function bindShare(button, getArgs) {
+    if (!button) {
+      return;
+    }
+    let visible = false;
+    let timer = 0;
+    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
+    const warm = (delay) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => idle(() => {
+        const args = getArgs();
+        if (!args || !args.element || mapExpanded() || document.hidden || !navigator.share || !touchPhone()) {
+          return;
+        }
+        prepareShare(args.element, args);
+      }, { timeout: 1500 }), delay);
+    };
+    button.addEventListener("click", () => {
+      const args = getArgs();
+      captureShare(args && args.element, args || {});
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) {
+          warm(150);
+        }
+      }, { rootMargin: "400px 0px" }).observe(button);
+    } else {
+      visible = true;
+      warm(800);
+    }
+    const first = getArgs();
+    const watched = [first && first.element, first && first.story ? document.getElementById("map-throne") : null].filter(Boolean);
+    if ("MutationObserver" in window && watched.length) {
+      const observer = new MutationObserver(() => {
+        if (visible) {
+          warm(900);
+        }
+      });
+      watched.forEach((node) => observer.observe(node, { subtree: true, childList: true, attributes: true, characterData: true }));
+    }
+    button.addEventListener("pointerdown", () => warm(0));
+    warm(200);
+  }
+
+  /** 반드시 클릭 안에서 동기로 부를 것. 링크 복사 → 공유 시트 순서로 바로 부름 */
+  function openShareSheet(ready, options, fromSheet) {
+    const place = options.place || "unknown";
+    const copying = copyQuiet(options.url);
+    return navigator.share({ files: [ready.file] }).then(async () => {
+      track("story_share_done", { place, via: fromSheet ? "share_sheet_retry" : "share_sheet" });
+      if (options.story) {
+        const copied = await copying;
+        showToast(copied
+          ? "Instagram → 스토리를 고르세요. 링크는 복사해 뒀으니 링크 스티커에 붙여넣기!"
+          : "Instagram → 스토리를 고르면 돼요.", 4000);
+      }
+      return true;
+    }).catch((error) => {
+      if (error && error.name === "AbortError") {
+        return true;
+      }
+      if (!fromSheet) {
+        track("story_share_done", { place, via: "image_sheet", reason: (error && error.name) || "error" });
+        showImageSheet(ready.blob, Object.assign({}, options, { file: ready.file, title: options.story ? "스토리에 올리기" : "이미지 저장" }));
+      } else {
+        showToast("공유가 막혔어요. 이미지를 길게 눌러 저장해 주세요.");
+      }
+      return false;
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /** 클릭 핸들러에서 await 없이 부름. 미리 만든 이미지가 있으면 그 자리에서 공유 시트를 엶 */
+  function captureShare(element, options = {}) {
     if (!element) {
       showToast("저장할 화면이 없어요.");
       return;
     }
     const filename = options.filename || "짝꿍지도.png";
-    track(options.story ? "story_share" : "image_save", { place: options.place || "unknown" });
+    const place = options.place || "unknown";
+    track(options.story ? "story_share" : "image_save", { place });
+    if (window.MapBoard && typeof MapBoard.collapseMap === "function" && mapExpanded()) {
+      MapBoard.collapseMap();
+    }
+    const ready = readyShare(element, options);
+    if (ready && canShareFile(ready.file)) {
+      openShareSheet(ready, options, false);
+      return;
+    }
+    slowShare(element, Object.assign({}, options, { filename, place }));
+  }
+
+  /** 미리 못 만든 경우. 다 그린 뒤에도 탭이 살아 있으면 바로 공유, 아니면 "공유하기" 를 한 번 더 누르게 함 */
+  async function slowShare(element, options) {
     showToast("이미지 만드는 중...");
     try {
-      await loadCanvasFont(element);
-      const blob = options.story
-        ? await drawStoryCard(element, options)
-        : element.id === "map-stage" || element.classList.contains("map-stage")
-          ? await drawMapShareCard(element)
-          : await drawScoreShareCard(element);
-      if (!blob) {
+      const ready = await prepareShare(element, options);
+      if (!ready) {
         throw new Error("empty");
       }
-      // 링크는 먼저 복사해 둔다. 스토리 링크 스티커에 붙여넣을 수 있게
-      const copied = await copyQuiet(options.url);
-      const file = new File([blob], filename, { type: "image/png" });
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file] });
-          track("story_share_done", { place: options.place || "unknown", via: "share_sheet" });
-          showToast(copied
-            ? "Instagram → 스토리를 고르세요. 링크는 복사해 뒀으니 링크 스티커에 붙여넣기!"
-            : "Instagram → 스토리를 고르면 돼요.");
-          return;
+      if (canShareFile(ready.file)) {
+        const active = navigator.userActivation && navigator.userActivation.isActive;
+        if (active) {
+          openShareSheet(ready, options, false);
+        } else {
+          copyQuiet(options.url);
+          track("story_share_done", { place: options.place, via: "image_sheet", reason: "slow" });
+          showImageSheet(ready.blob, Object.assign({}, options, { file: ready.file, title: "이미지 준비됐어요" }));
         }
-      } catch (error) {
-        if (error && error.name === "AbortError") {
-          return;
-        }
-      }
-      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-      if (mobile || inAppBrowser()) {
-        track("story_share_done", { place: options.place || "unknown", via: "image_sheet" });
-        showImageSheet(blob, { url: options.url, filename, title: options.story ? "스토리에 올리기" : "이미지 저장" });
         return;
       }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-      track("story_share_done", { place: options.place || "unknown", via: "download" });
+      const copied = await copyQuiet(options.url);
+      if (touchPhone() || inAppBrowser()) {
+        track("story_share_done", { place: options.place, via: "image_sheet" });
+        showImageSheet(ready.blob, Object.assign({}, options, { title: options.story ? "스토리에 올리기" : "이미지 저장" }));
+        return;
+      }
+      downloadBlob(ready.blob, options.filename);
+      track("story_share_done", { place: options.place, via: "download" });
       showToast(copied ? "이미지를 저장했어요. 링크도 복사해 뒀어요." : "이미지를 저장했어요.");
     } catch (error) {
       console.error(error);
@@ -1979,8 +2156,8 @@
     takePrefill,
     clearPrefill,
     copyLink,
-    copyLink,
     captureShare,
+    bindShare,
     drawStoryCard,
     api,
     syncAccount,

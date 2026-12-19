@@ -2551,6 +2551,26 @@ body.is-sheet-open {
   box-shadow: 0 12px 30px rgba(42, 31, 26, 0.18);
 }
 
+.map-img-sheet-share {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f58529, #dd2a7b 55%, #8134af);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 10px 22px rgba(221, 42, 123, 0.3);
+  cursor: pointer;
+}
+
+.map-img-sheet-share:active {
+  transform: scale(0.97);
+}
+
 .map-img-sheet-steps {
   margin: 14px 0 0;
   padding-left: 22px;

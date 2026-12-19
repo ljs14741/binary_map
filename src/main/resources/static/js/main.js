@@ -93,13 +93,12 @@
     await MapApp.animateScores(resultBox);
     document.getElementById("reveal-status").textContent = "두 사람의 이름궁합";
     resultBox.classList.add("is-done");
-    document.getElementById("save-result").addEventListener("click", () => {
-      MapApp.captureShare(document.getElementById("share-card"), {
-        filename: `${data.hostName}_${data.guestName}_이름궁합.png`,
-        text: `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName} 이름궁합`,
-        place: "home_compat"
-      });
-    });
+    MapApp.bindShare(document.getElementById("save-result"), () => ({
+      element: document.getElementById("share-card"),
+      filename: `${data.hostName}_${data.guestName}_이름궁합.png`,
+      text: `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName} 이름궁합`,
+      place: "home_compat"
+    }));
   }
 
   async function paintSampleFold() {

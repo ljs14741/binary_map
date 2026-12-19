@@ -388,16 +388,15 @@
     MapApp.bindBirthInput(document.getElementById("join-birth"));
     MapApp.bindMbtiInput(document.getElementById("join-mbti"));
     MapApp.bindMbtiInput(document.getElementById("edit-mbti"));
-    document.getElementById("host-story")?.addEventListener("click", () => {
-      MapApp.captureShare(document.getElementById("map-stage"), {
-        story: true,
-        cta: MapApp.inviteCopy(view).cta,
-        url: view.shareUrl,
-        filename: `${view.hostName}의_짝꿍지도_스토리.png`,
-        text: `${view.hostName}님의 짝꿍지도`,
-        place: "host_story"
-      });
-    });
+    MapApp.bindShare(document.getElementById("host-story"), () => ({
+      element: document.getElementById("map-stage"),
+      story: true,
+      cta: MapApp.inviteCopy(view).cta,
+      url: view.shareUrl,
+      filename: `${view.hostName}의_짝꿍지도_스토리.png`,
+      text: `${view.hostName}님의 짝꿍지도`,
+      place: "host_story"
+    }));
     document.getElementById("host-done-share")?.addEventListener("click", () => shareInvite("host_done"));
     document.getElementById("host-done-more")?.addEventListener("click", (event) => {
       event.preventDefault();
@@ -445,23 +444,21 @@
       document.getElementById("edit-name")?.focus();
     });
     document.getElementById("delete-map").addEventListener("click", removeMap);
-    document.getElementById("story-map")?.addEventListener("click", () => {
-      MapApp.captureShare(document.getElementById("map-stage"), {
-        story: true,
-        cta: MapApp.inviteCopy(view).cta,
-        url: view.shareUrl,
-        filename: `${view.hostName}의_짝꿍지도_스토리.png`,
-        text: `${view.hostName}님의 짝꿍지도`,
-        place: "room_story"
-      });
-    });
-    document.getElementById("save-map").addEventListener("click", () => {
-      MapApp.captureShare(document.getElementById("map-stage"), {
-        filename: `${view.hostName}의_짝꿍지도.png`,
-        text: `${view.hostName}님의 짝꿍지도`,
-        place: "room_map"
-      });
-    });
+    MapApp.bindShare(document.getElementById("story-map"), () => ({
+      element: document.getElementById("map-stage"),
+      story: true,
+      cta: MapApp.inviteCopy(view).cta,
+      url: view.shareUrl,
+      filename: `${view.hostName}의_짝꿍지도_스토리.png`,
+      text: `${view.hostName}님의 짝꿍지도`,
+      place: "room_story"
+    }));
+    MapApp.bindShare(document.getElementById("save-map"), () => ({
+      element: document.getElementById("map-stage"),
+      filename: `${view.hostName}의_짝꿍지도.png`,
+      text: `${view.hostName}님의 짝꿍지도`,
+      place: "room_map"
+    }));
   }
 
   function shareInvite(place) {
@@ -640,14 +637,13 @@
     document.getElementById("reveal-status").textContent = `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName}`;
     box.classList.add("is-done");
     showNext(data);
-    document.getElementById("save-result").addEventListener("click", () => {
-      MapApp.captureShare(document.getElementById("share-card"), {
-        url: view.shareUrl,
-        filename: `${data.hostName}_${data.guestName}_이름궁합.png`,
-        text: `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName} 이름궁합`,
-        place: "room_result"
-      });
-    });
+    MapApp.bindShare(document.getElementById("save-result"), () => ({
+      element: document.getElementById("share-card"),
+      url: view.shareUrl,
+      filename: `${data.hostName}_${data.guestName}_이름궁합.png`,
+      text: `${MapApp.josa(data.hostName, "이랑", "랑")} ${data.guestName} 이름궁합`,
+      place: "room_result"
+    }));
   }
 
   /** 결과 바로 아래에 "네 지도에선 누가 1위?" 를 붙여서 합류한 사람이 자기 지도를 만들게 한다 */
