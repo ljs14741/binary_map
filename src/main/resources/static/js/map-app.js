@@ -1563,7 +1563,7 @@
     const gradeColor = cssColorToRgb(card.querySelector(".map-grade-line")?.style.getPropertyValue("--grade") || "#c45c2d");
     const stars = card.querySelector(".map-stars")?.textContent || "";
     const starLine = card.querySelector(".map-chem-star")?.textContent || "";
-    const extra = (chemAnimals || stars || starLine) ? 100 * scale : 0;
+    const extra = (chemAnimals || stars || starLine) ? 64 * scale : 0;
     const gradeH = gradeLine ? (gradeName ? 46 : 28) * scale : 0;
     const height = (dual.length ? 220 : 140) * scale + gradeH + extra;
     const canvas = document.createElement("canvas");
